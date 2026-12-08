@@ -105,7 +105,58 @@ flowchart LR
 
 ## Quick Start
 
-### 1. Import Styles & Mount (Vanilla JS / TS)
+### 0. One-Call Full-App Showcase Config (Recommended)
+
+To reproduce the **exact full-app Apple Liquid Glass look** from the hero screenshot above (instead of only styling 2–3 modals), call `mountFullAppLiquidGlass` (or `useFullAppLiquidGlass` in React/Vue) once at your app root. It mounts the Dual-Zone SVG filters, injects an adaptive ambient backdrop, automatically upgrades your existing topbar/sidebar/pills/cards/popovers/modals/drawers via `MutationObserver`, and protects L0 video/canvas viewports from blur:
+
+```ts
+import "@ayest0/liquid-glass-web/styles.css";
+import {
+  mountFullAppLiquidGlass,
+  createLiquidGlassPanel,
+} from "@ayest0/liquid-glass-web";
+
+const glass = mountFullAppLiquidGlass({
+  preset: "showcase",       // "showcase"(0% hero look) | "crystal"(8%) | "balanced"(24%) | "frosted"(72%)
+  theme: "auto",            // "dark" | "light" | "auto"
+  accent: "#f59e0b",        // Brand accent for active pills, sliders & primary buttons
+  ambientBackdrop: true,    // Adds subtle dual-theme ambient glow to <body> for real refraction depth
+  persistKey: "app-lg-v1",  // Persists user slider & solid fallback in localStorage
+  watchDom: true,           // Automatically upgrades dynamically opened modals, drawers & popovers
+  selectors: {
+    topbar: "header, .app-header, .topbar",
+    sidebar: "aside, .app-sidebar, .sidebar",
+    pill: ".search-pill, .glass-dock, .floating-pill",
+    card: ".card, .bento-card, .panel",
+    refractCard: ".hero-card, .featured-card",
+    popover: ".popover, .dropdown-menu, [role='menu'], .toast",
+    modal: "[role='dialog'], .modal-shell, .dialog-shell",
+    drawer: ".drawer-shell, .sheet-shell",
+    scrim: ".modal-backdrop, .glass-scrim, .dialog-overlay",
+    canvas: "video, canvas, [data-lg-layer='content']", // L0 media zero-blur guard
+  },
+});
+
+// Optional: mount the ready-made Apple Appearance control panel in 1 line
+settingsContainer.appendChild(createLiquidGlassPanel(glass, { lang: "en" }));
+```
+
+React 18+ / Vue 3 equivalent:
+
+```tsx
+// React: import { useFullAppLiquidGlass } from "@ayest0/liquid-glass-web/react";
+// Vue 3: import { useFullAppLiquidGlass } from "@ayest0/liquid-glass-web/vue";
+const { tint, setTint, setPreset, setSolid, setTheme } = useFullAppLiquidGlass({
+  preset: "showcase",
+  ambientBackdrop: true,
+  persistKey: "app-lg-v1",
+  selectors: { topbar: ".topbar", sidebar: ".sidebar", card: ".card", modal: ".modal-shell" },
+});
+```
+
+---
+
+### 1. Manual Class-by-Class Setup (Vanilla JS / TS)
 
 ```ts
 import "@ayest0/liquid-glass-web/styles.css";

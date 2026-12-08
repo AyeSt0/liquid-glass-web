@@ -34,17 +34,36 @@
 
 ---
 
-## 推荐初始化配置（让首屏一眼惊艳）
+## 推荐初始化配置（一行启动配图同款全量配置）
 
 ```ts
 import "@ayest0/liquid-glass-web/styles.css";
-import { mountLiquidGlass } from "@ayest0/liquid-glass-web";
+import {
+  mountFullAppLiquidGlass,
+  createLiquidGlassPanel,
+} from "@ayest0/liquid-glass-web";
 
-// 推荐默认 preset: "crystal" (8%) 或 "balanced" (24%)，并开启 localStorage 持久化
-const glass = mountLiquidGlass({
-  preset: "crystal", // 0%–10% 区间最接近 README 主视觉的果味曲面玻璃观感
+// 一行开启配图同款全量液态玻璃（preset: "showcase" = 0% 通透 + 根部环境光 + 选择器自动挂载）
+const glass = mountFullAppLiquidGlass({
+  preset: "showcase", // "showcase"(0%) | "crystal"(8%) | "balanced"(24%) | "frosted"(72%)
+  ambientBackdrop: true,
   persistKey: "app-liquid-glass-v1",
+  selectors: {
+    topbar: "header, .app-header, .topbar",
+    sidebar: "aside, .app-sidebar, .sidebar",
+    pill: ".glass-dock, .search-pill, .floating-pill",
+    card: ".card, .bento-card, .panel",
+    refractCard: ".hero-card, .featured-card",
+    popover: ".glass-popover, .dropdown-menu, [role='menu'], .toast",
+    modal: "[role='dialog'], .modal-shell",
+    drawer: ".drawer-shell, .sheet-shell",
+    scrim: ".glass-scrim, .modal-backdrop",
+    canvas: "video, canvas, [data-lg-layer='content']",
+  },
 });
+
+// 1 行在设置页挂出内置外观调节面板（含 4 档预设 + 0–100% 滑块 + 深浅主题 + 实心开关）
+settingsEl.appendChild(createLiquidGlassPanel(glass, { lang: "zh" }));
 ```
 
 ---

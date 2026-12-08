@@ -33,11 +33,13 @@ export const DEFAULT_GLASS_TINT = 24;
 export const DEFAULT_GLASS_MODE: GlassMode = "ultra";
 
 export const GLASS_PRESETS = {
-  /** Maximum curved-bevel refraction & vivid crystal translucency (closest to hero showcase). */
+  /** Exact README hero-showcase crystal refraction (`0% Clear`, maximum curved bevel bending). */
+  showcase: 0,
+  /** Vivid crystal translucency with subtle center readability boost (`8%`). */
   crystal: 8,
-  /** Everyday full-app productivity sweet spot: unmistakable curved rim + calm legibility. */
+  /** Everyday full-app productivity sweet spot: unmistakable curved rim + calm legibility (`24%`). */
   balanced: 24,
-  /** High-contrast tinted frosted glass for dense forms & bright sunlight. */
+  /** High-contrast tinted frosted glass for dense forms & bright sunlight (`72%`). */
   frosted: 72,
 } as const;
 

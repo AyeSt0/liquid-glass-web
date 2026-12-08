@@ -6,7 +6,11 @@ import {
   computeLiquidGlassTokens,
   DEFAULT_GLASS_TINT,
   GLASS_PRESETS,
+  mountFullAppLiquidGlass,
   mountLiquidGlass,
+  type FullAppLiquidGlassConfig,
+  type FullAppLiquidGlassController,
+  type FullAppTheme,
   type GlassPresetName,
   type LiquidGlassController,
   type LiquidGlassTokens,
@@ -63,4 +67,50 @@ export function useLiquidGlass(options: UseLiquidGlassOptions = {}) {
   };
 
   return { tint, solid, tokens, setTint, setPreset, setSolid };
+}
+
+/**
+ * One-call Vue 3 composable for Full-App Showcase Liquid Glass.
+ */
+export function useFullAppLiquidGlass(config: FullAppLiquidGlassConfig = {}) {
+  const defaultTint = config.tint ?? GLASS_PRESETS[config.preset ?? "showcase"];
+  const tint = ref(defaultTint);
+  const solid = ref(Boolean(config.solid));
+  const tokens = ref<LiquidGlassTokens>(computeLiquidGlassTokens(tint.value, solid.value));
+  let controller: FullAppLiquidGlassController | null = null;
+
+  onMounted(() => {
+    controller = mountFullAppLiquidGlass(config);
+    const synced = controller.getTokens();
+    tint.value = synced.tint;
+    solid.value = synced.solid;
+    tokens.value = synced;
+  });
+
+  onUnmounted(() => {
+    controller?.destroy();
+    controller = null;
+  });
+
+  const setTint = (nextTint: number) => {
+    tint.value = nextTint;
+    tokens.value = controller?.setTint(nextTint, solid.value) ?? computeLiquidGlassTokens(nextTint, solid.value);
+  };
+
+  const setPreset = (preset: GlassPresetName) => {
+    const presetTint = GLASS_PRESETS[preset];
+    tint.value = presetTint;
+    solid.value = false;
+    tokens.value = controller?.setPreset(preset) ?? computeLiquidGlassTokens(presetTint, false);
+  };
+
+  const setSolid = (nextSolid: boolean) => {
+    solid.value = nextSolid;
+    tokens.value = controller?.setSolid(nextSolid) ?? computeLiquidGlassTokens(tint.value, nextSolid);
+  };
+
+  const setTheme = (theme: FullAppTheme) => controller?.setTheme(theme);
+  const setAccent = (accent: string, accentForeground?: string) => controller?.setAccent(accent, accentForeground);
+
+  return { tint, solid, tokens, setTint, setPreset, setSolid, setTheme, setAccent };
 }

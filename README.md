@@ -105,7 +105,71 @@ flowchart LR
 
 ## 快速上手
 
-### 1. 原生 JS / TypeScript（3 行接入）
+### 0. 一键复刻配图全量效果（推荐 · Full-App Showcase 配置）
+
+如果你想在现有项目里 **直接实现上方配图中的整站液态玻璃效果**（而不是只给几个弹窗加模糊），只需在应用入口调用一次 `mountFullAppLiquidGlass`（React/Vue 用 `useFullAppLiquidGlass`）：它会自动注入双区光学滤镜、开启根部双主题环境光衬底，并通过内置 `MutationObserver` 自动为顶栏、侧边栏、胶囊、卡片、气泡、动态弹窗与抽屉挂载 `.lg-*` 样式类，同时保护 L0 视频/画布零模糊。
+
+```ts
+import "@ayest0/liquid-glass-web/styles.css";
+import {
+  mountFullAppLiquidGlass,
+  createLiquidGlassPanel,
+} from "@ayest0/liquid-glass-web";
+
+// 1 行启动「配图同款」全量液态玻璃配置
+const glass = mountFullAppLiquidGlass({
+  preset: "showcase",       // "showcase"(0% 配图同款) | "crystal"(8%) | "balanced"(24%) | "frosted"(72%)
+  theme: "auto",            // "dark" | "light" | "auto"（自动跟随页面 html.dark / data-theme）
+  accent: "#f59e0b",        // 品牌强调色（自动驱动选中胶囊、滑块与主按钮高光）
+  ambientBackdrop: true,    // 自动给 body 开启双主题柔和环境光，确保玻璃边缘有光影可折射
+  persistKey: "app-lg-v1",  // 自动持久化用户调节的 0–100% 透明度与实心无障碍模式
+  watchDom: true,           // 自动监听 React/Vue 动态打开的弹窗、抽屉、气泡并挂载折射
+  // 把你现有项目的选择器映射过来（缺省已内置常见类名）
+  selectors: {
+    topbar: "header, .app-header, .topbar",
+    sidebar: "aside, .app-sidebar, .sidebar",
+    pill: ".search-pill, .glass-dock, .floating-pill",
+    card: ".card, .bento-card, .panel",
+    refractCard: ".hero-card, .featured-card",
+    popover: ".popover, .dropdown-menu, [role='menu'], .toast",
+    modal: "[role='dialog'], .modal-shell, .dialog-shell",
+    drawer: ".drawer-shell, .sheet-shell",
+    scrim: ".modal-backdrop, .glass-scrim, .dialog-overlay",
+    canvas: "video, canvas, [data-lg-layer='content']", // L0 媒体视口零模糊保护
+  },
+});
+
+// （可选）1 行挂载配图同款「液态玻璃外观设置面板」（含 4 档预设 + 0–100% 滑块 + 深浅主题 + 实心开关）
+settingsContainer.appendChild(createLiquidGlassPanel(glass, { lang: "zh" }));
+```
+
+React 18+ / Vue 3 同款一行全量接入：
+
+```tsx
+// React: import { useFullAppLiquidGlass } from "@ayest0/liquid-glass-web/react";
+// Vue 3: import { useFullAppLiquidGlass } from "@ayest0/liquid-glass-web/vue";
+const { tint, setTint, setPreset, setSolid, setTheme } = useFullAppLiquidGlass({
+  preset: "showcase",
+  ambientBackdrop: true,
+  persistKey: "app-lg-v1",
+  selectors: { topbar: ".topbar", sidebar: ".sidebar", card: ".card", modal: ".modal-shell" },
+});
+```
+
+| 配置项 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :---: | :--- |
+| `preset` | `"showcase" \| "crystal" \| "balanced" \| "frosted"` | `"showcase"` (`0%`) | 快捷光学档位：`showcase(0%)` 为配图同款极致通透，`crystal(8%)`、`balanced(24%)`、`frosted(72%)` |
+| `tint` | `number` (`0..100`) | 由 `preset` 决定 | 显式指定初始透明度，优先级高于 `preset` |
+| `theme` | `"dark" \| "light" \| "auto"` | `"auto"` | 指定或自动跟随现有主题类名（`html.dark` / `data-theme="dark"`） |
+| `accent` | `string` | `"#f59e0b"` | 品牌强调色（映射到 `--lg-accent`） |
+| `ambientBackdrop` | `boolean` | `true` | 自动给 `<body>` 挂载 `.lg-ambient` 双主题柔和环境光 |
+| `persistKey` | `string` | `undefined` | 开启后自动在 `localStorage` 记忆用户滑块与无障碍模式 |
+| `selectors` | `FullAppSelectorMap \| false` | 内置常用映射 | 将现有项目组件选择器自动升级为 `.lg-*` 材质类；传 `false` 则完全手动写类名 |
+| `watchDom` | `boolean` | `true` | 开启 `MutationObserver` 自动追踪动态挂载的弹窗/抽屉/菜单 |
+
+---
+
+### 1. 手动精细接入（Vanilla JS / TypeScript）
 
 ```ts
 import "@ayest0/liquid-glass-web/styles.css";

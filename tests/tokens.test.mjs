@@ -11,7 +11,7 @@ import {
 
 test("normalizeGlassTint clamps bounds cleanly and falls back to DEFAULT_GLASS_TINT", () => {
   assert.equal(DEFAULT_GLASS_TINT, 24);
-  assert.deepEqual(GLASS_PRESETS, { crystal: 8, balanced: 24, frosted: 72 });
+  assert.deepEqual(GLASS_PRESETS, { showcase: 0, crystal: 8, balanced: 24, frosted: 72 });
   assert.equal(normalizeGlassTint(-20), 0);
   assert.equal(normalizeGlassTint(150), 100);
   assert.equal(normalizeGlassTint(49.6), 50);
