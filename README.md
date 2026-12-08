@@ -2,15 +2,17 @@
 
 # liquid-glass-web
 
-**Zero-dependency Apple Liquid Glass (iOS 26 / macOS Tahoe) Dual-Zone SVG Optical Refraction Engine for Web, Electron, and WebView2.**
+**Zero-dependency Apple Liquid Glass (iOS 26 / macOS Tahoe) Dual-Zone SVG Optical Refraction Engine for Web, Electron, and WebView2.**  
+<sub>零依赖苹果液态玻璃（iOS 26 / macOS Tahoe）双区光学折射 SVG 引擎 — 面向 Web、Electron 与 WebView2。</sub>
 
+[![简体中文](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-ef4444.svg)](./README.zh-CN.md)
 [![CI](https://github.com/AyeSt0/liquid-glass-web/actions/workflows/ci.yml/badge.svg)](https://github.com/AyeSt0/liquid-glass-web/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b.svg)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-10b981.svg)](#quick-start)
 [![Chromium Verified](https://img.shields.io/badge/Chromium%20%2F%20Skia-objectBoundingBox%20Verified-38bdf8.svg)](#why-liquid-glass-web)
 [![Adapters](https://img.shields.io/badge/adapters-Vanilla%20%C2%B7%20React%20%C2%B7%20Vue%203-6366f1.svg)](#quick-start)
 
-**English** · [简体中文](./README.zh-CN.md) · [Full Engineering Spec (`docs/SPEC.md`)](./docs/SPEC.md) · [Interactive Demo](./demo/index.html)
+**English** · **[简体中文文档](./README.zh-CN.md)** · [完整工程规范 (`docs/SPEC.md`)](./docs/SPEC.md) · [Interactive Demo](./demo/index.html)
 
 <br />
 

@@ -4,6 +4,7 @@
 
 **零依赖 Apple Liquid Glass（iOS 26 / macOS Tahoe）双区光学折射 SVG 引擎 — 面向 Web、Electron 与 WebView2 桌面应用。**
 
+[![English](https://img.shields.io/badge/Docs-English-3b82f6.svg)](./README.md)
 [![CI](https://github.com/AyeSt0/liquid-glass-web/actions/workflows/ci.yml/badge.svg)](https://github.com/AyeSt0/liquid-glass-web/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b.svg)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-10b981.svg)](#快速上手)
@@ -14,7 +15,7 @@
 
 <br />
 
-<img src="./docs/assets/hero-showcase.png" alt="liquid-glass-web 深色模式双区液态玻璃实机渲染效果" width="100%" />
+<img src="./docs/assets/zh/hero-showcase.png" alt="liquid-glass-web 深色模式双区液态玻璃实机渲染效果" width="100%" />
 
 <sub>Headless Chromium 实机像素截图（零 PS、零 WebGL）：L3 双区大弹窗（外圈 5.5% 曲面玻璃弯折 + 内核 89% 等比柔和散景）与 L1 悬浮胶囊浮于 L0 锐利内容层之上。</sub>
 
@@ -42,7 +43,7 @@
 `liquid-glass-web` 通过 `filterUnits="objectBoundingBox"` + `primitiveUnits="objectBoundingBox"` + `color-interpolation-filters="sRGB"` + 径向 `feComposite` 边缘遮罩从底层根治了这一缺陷：
 
 <div align="center">
-  <img src="./docs/assets/bug-fix-comparison.png" alt="修复前后对比：userSpaceOnUse 中心色散重影 vs objectBoundingBox 双区光学折射" width="100%" />
+  <img src="./docs/assets/zh/bug-fix-comparison.png" alt="修复前后对比：userSpaceOnUse 中心色散重影 vs objectBoundingBox 双区光学折射" width="100%" />
   <sub>左图：默认 <code>userSpaceOnUse</code> 在大弹窗中央造成严重 RGB 彩色重影且无边缘折射。右图：<code>liquid-glass-web</code> 双区引擎将曲面折射精准锁定在外圈 5.5% 玻璃唇边，内核 89% 丝滑通透、文字锐利易读。</sub>
 </div>
 
@@ -55,7 +56,7 @@
 单滑块无缝过渡：从极致通透的 `0% Clear` 晶体折射，到日常办公黄金平衡点 `32% Default`，再到高对比度磨砂 `100% Tinted`：
 
 <div align="center">
-  <img src="./docs/assets/clear-vs-tinted-compare.png" alt="0% Clear、32% 默认平衡、100% Tinted 三档实机对比" width="100%" />
+  <img src="./docs/assets/zh/clear-vs-tinted-compare.png" alt="0% Clear、32% 默认平衡、100% Tinted 三档实机对比" width="100%" />
 </div>
 
 ### 深浅主题自适应（Light / Dark）
@@ -63,7 +64,7 @@
 基于中心径向渐变可读性遮罩 + 双色物理镜面高光边（Specular Rim），无论在明亮日间界面还是深色剪辑/专业工作台下，均保持 Apple 原生级质感与 WCAG 可读性：
 
 <div align="center">
-  <img src="./docs/assets/light-mode-showcase.png" alt="liquid-glass-web 浅色模式实机渲染效果" width="100%" />
+  <img src="./docs/assets/zh/light-mode-showcase.png" alt="liquid-glass-web 浅色模式实机渲染效果" width="100%" />
 </div>
 
 ---
@@ -192,7 +193,7 @@ const { tint, setTint } = useLiquidGlass({ initialTint: 32 });
 npm test
 
 # 直接在 Chrome / Edge 中打开交互演示页
-# 支持 URL 参数：?theme=dark|light、?tint=0..100、?view=hero|compare|bugfix
+# 支持 URL 参数：?lang=zh|en、?theme=dark|light、?tint=0..100、?view=hero|compare|bugfix
 start demo/index.html
 
 # 使用本机 Edge/Chrome Headless 一键重新渲染全部 4 张实机截图

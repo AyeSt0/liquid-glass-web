@@ -507,7 +507,98 @@
     const params = new URLSearchParams(location.search);
     const theme = params.get('theme') || 'dark';
     const view = params.get('view') || 'hero';
+    const lang = params.get('lang') || 'en';
     const initTint = Number(params.get('tint') ?? '0');
+
+    if (lang === 'zh') {
+      document.documentElement.lang = 'zh-CN';
+      document.title = 'liquid-glass-web · 苹果液态玻璃双区光学折射演练场';
+      const q = (sel) => document.querySelector(sel);
+      const qa = (sel) => Array.from(document.querySelectorAll(sel));
+      q('.bg-brand').innerHTML = '<span class="bg-dot"></span>液态玻璃工作台';
+      const navs = qa('.bg-nav');
+      ['工作区', '项目工程', '媒体资产库', '3D 预演'].forEach((t, i) => { if (navs[i]) navs[i].textContent = t; });
+      q('.bg-hero').innerHTML = '苹果 <span>液态玻璃</span> Web 与桌面端引擎';
+      q('.bg-banner-title').textContent = '双区 SVG 光学折射引擎 · 零 WebGL · 0–100% 无级连续插值';
+      q('.bg-banner-sub').textContent = '外圈 5.5% 曲面玻璃弯折折射 · 内核 89% 均匀柔和散景 · L0 内容画布永久零模糊';
+      const cardTitles = ['L0 核心画布', '琥珀电影光', '青色光学棱镜', '玫红高对比'];
+      const cardDescs = ['100% 像素级锐利，严禁任何模糊', '玻璃背后的温暖镜面环境光', '外缘细腻 R/G/B 物理色散', '清晰易读的高对比交互控件'];
+      qa('.bg-card').forEach((el, i) => {
+        el.querySelector('h4').textContent = cardTitles[i];
+        el.querySelector('p').textContent = cardDescs[i];
+      });
+      q('.pill-strip').innerHTML = '<span>曲面弯月折射 · iOS 26 / macOS Tahoe · 外缘微色散唇边</span><span>零 WebGL · 纯 SVG objectBoundingBox · 60fps GPU 硬件合成</span>';
+      q('.modal-nav h3').textContent = '外观设置';
+      const mItems = qa('.m-item');
+      ['液态玻璃', '配色与主题', '字体排版', '无障碍访问', '渲染性能'].forEach((t, i) => { if (mItems[i]) mItems[i].textContent = t; });
+      q('.modal-head h2').textContent = '液态玻璃材质';
+      q('.modal-head .badge').textContent = 'objectBoundingBox · 双区引擎';
+      q('.modal-sub').textContent = '外圈 5.5% 曲面玻璃镜头折射 + 内核 89% 等比柔和磨砂散景，兼顾质感与极致可读性。';
+      const optTitles = qa('.opt-title');
+      const optDescs = qa('.opt-desc');
+      if (optTitles[0]) optTitles[0].textContent = '深浅外观主题';
+      if (optDescs[0]) optDescs[0].textContent = '自适应深浅双色径向护眼衬底与物理镜面高光唇边。';
+      q('#btn-light').textContent = '浅色';
+      q('#btn-dark').textContent = '深色';
+      if (optTitles[1]) optTitles[1].textContent = '连续透明度调节（通透 Clear ↔ 磨砂 Tinted）';
+      if (optDescs[1]) optDescs[1].textContent = '单滑块 60fps 平滑过渡：从 0% 极致通透晶体折射到 100% 高对比磨砂玻璃。';
+      const sLabels = qa('.slider-label');
+      if (sLabels[0]) sLabels[0].textContent = '通透';
+      if (sLabels[1]) sLabels[1].textContent = '磨砂';
+      if (optTitles[2]) optTitles[2].textContent = 'L0 内容画布零模糊保护';
+      if (optDescs[2]) optDescs[2].textContent = '视频播放器、节点画布与 3D 视口在任意玻璃档位下均保持 100% 像素锐利。';
+      const segBtns = qa('.opt-card:last-child .seg button');
+      if (segBtns[0]) segBtns[0].textContent = '已开启保护';
+      q('.demo-pill > span:first-child').textContent = '搜索命令、液态玻璃参数、材质层级…';
+
+      // Compare view zh-CN
+      const cmpBg = qa('.compare-grid .bg-lines > div');
+      const cmpBgTexts = [
+        'APPLE LIQUID GLASS · 0% 通透到 100% 磨砂 连续光学插值实机对比',
+        '双区 SVG 光学折射 · OBJECTBOUNDINGBOX · 外缘曲面弯月微色散',
+        '零 WEBGL · 冷启动 <3MS · REACT / VUE 3 / VANILLA / ELECTRON / WEBVIEW2',
+        '内核 89% 等比柔和散景 · 外圈 5.5% 曲面镜头弯折 · 零中心文字重影',
+        'SRGB 色彩空间 · 60FPS GPU 合成 · WCAG AA 级无障碍可读性保障',
+        '镜面高光唇边 · 五路自动无障碍降级 · 深浅主题径向可读性衬底',
+        'LIQUID-GLASS-WEB · MIT 开源协议 · CHROMIUM / SKIA 生产级像素验证'
+      ];
+      cmpBg.forEach((el, i) => { if (cmpBgTexts[i]) el.textContent = cmpBgTexts[i]; });
+      const cmpCards = [
+        { id: 'cmp-0', badge: '0% 通透 · 极致晶体', h3: '极致通透（Clear）', p: '最大幅度曲面边缘镜头弯折与绚丽环境光渗色，同时内核保持柔和磨砂不干扰阅读。', meta: 'tint: 0%（通透）<br>windowScale: 0.0480<br>centerBlur: 0.0149 0.0239<br>modalAlphaDark: 0.42' },
+        { id: 'cmp-32', badge: '32% 默认 · 黄金平衡', h3: '日常平衡（Balanced）', p: '桌面生产力软件推荐默认值：一眼可辨的果味曲面玻璃边缘，搭配沉稳护眼的阅读内核。', meta: 'tint: 32%（推荐默认）<br>windowScale: 0.0378<br>centerBlur: 0.0187 0.0299<br>modalAlphaDark: 0.56' },
+        { id: 'cmp-100', badge: '100% 磨砂 · 高对比度', h3: '深邃磨砂（Tinted）', p: '深沉半透明磨砂底色与克制边缘微光，专为密集表单、长文阅读与极致对比度打造。', meta: 'tint: 100%（磨砂）<br>windowScale: 0.0166<br>centerBlur: 0.0266 0.0426<br>modalAlphaDark: 0.86' }
+      ];
+      cmpCards.forEach((c) => {
+        const el = document.getElementById(c.id);
+        el.querySelector('.badge').textContent = c.badge;
+        el.querySelector('h3').textContent = c.h3;
+        el.querySelector('p').textContent = c.p;
+        el.querySelector('.cmp-meta').innerHTML = c.meta;
+      });
+
+      // Bugfix view zh-CN
+      const bfBg = qa('.bugfix-grid .bg-lines > div');
+      const bfBgTexts = [
+        '为什么常规 SVG 液态玻璃在 CHROMIUM 大弹窗上会彻底翻车？',
+        '默认 PRIMITIVEUNITS="USERSPACEONUSE" 导致位移图按 0×0 畸变拉伸',
+        'OBJECTBOUNDINGBOX 让位移贴图与边缘遮罩 1:1 精准贴合任意弹窗尺寸',
+        '内核 89% 丝滑散景 · 彻底告别 RGB 中心重影 · 外圈 5.5% 真实曲面弯折',
+        'CHROMIUM / SKIA / ELECTRON / WEBVIEW2 实机像素级对比验证',
+        '正文零畸变 · 控件锐利清晰 · 还原 APPLE IOS 26 / TAHOE 液态玻璃唇边',
+        'LIQUID-GLASS-WEB · 双区光学折射引擎 · MIT 零依赖开源'
+      ];
+      bfBg.forEach((el, i) => { if (bfBgTexts[i]) el.textContent = bfBgTexts[i]; });
+      const bad = document.getElementById('bf-bad');
+      bad.querySelector('.bf-tag').textContent = '修复前 · 翻车（默认 userSpaceOnUse）';
+      bad.querySelector('h3').textContent = '常规 SVG <filter> 坐标系失效缺陷';
+      bad.querySelector('p').innerHTML = '未声明 <code>primitiveUnits="objectBoundingBox"</code> 时，<code>&lt;feImage width="100%"&gt;</code> 会按隐藏的 <code>0×0</code> SVG 视口解析，导致 RGB 彩色重影直接糊满弹窗中央，且完全失去曲面边缘弯折。';
+      bad.querySelector('.cmp-meta').innerHTML = 'primitiveUnits: "userSpaceOnUse"（浏览器默认）<br>实测结果：中心严重 RGB 重影模糊，边缘无玻璃弯曲！';
+      const good = document.getElementById('bf-good');
+      good.querySelector('.bf-tag').textContent = '修复后 · 完美（objectBoundingBox 双区）';
+      good.querySelector('h3').textContent = '双区光学折射引擎（Dual-Zone）';
+      good.querySelector('p').innerHTML = '通过 <code>primitiveUnits="objectBoundingBox"</code> + <code>feComposite</code> 径向边缘遮罩，将曲面折射精准锁定在外圈 5.5% 唇边，内核 89% 保持丝滑散景，正文清晰无任何重影干扰。';
+      good.querySelector('.cmp-meta').innerHTML = 'primitiveUnits: "objectBoundingBox" + sRGB<br>实测结果：外缘曲面折射清晰锐利，中心文字零干扰！';
+    }
 
     function setTheme(next) {
       document.documentElement.classList.toggle('dark', next === 'dark');
