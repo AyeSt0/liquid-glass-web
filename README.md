@@ -25,20 +25,6 @@
 
 </div>
 
-<details>
-<summary>🌐 English Quick Overview (click to expand in-place, or switch to full <a href="./README.en.md">English README</a>)</summary>
-
-<br />
-
-**`liquid-glass-web`** is a zero-dependency Apple Liquid Glass (iOS 26 / macOS Tahoe) dual-zone SVG optical refraction engine for Web, Electron, and WebView2:
-
-- **Fixes Chromium's `userSpaceOnUse` large-modal bug** using `filterUnits="objectBoundingBox"` + `primitiveUnits="objectBoundingBox"` + `sRGB` + radial `feComposite` rim mask.
-- **Dual-Zone optics**: Outer 5.5% curved glass meniscus refraction (Snell's law + subtle RGB chromatic dispersion) + inner 89% circular frosted bokeh so center copy remains razor-sharp.
-- **Continuous `0% Clear ↔ 100% Tinted` slider** driving CSS variables and SVG filter scales at 60fps, with automatic 5-way accessibility & Safari/Firefox fallback.
-- **Adapters**: Vanilla JS/TS, React 18+ (`useLiquidGlass`), and Vue 3 (`useLiquidGlass`). See [README.en.md](./README.en.md) for the complete English documentation.
-
-</details>
-
 ---
 
 ## 核心特性
