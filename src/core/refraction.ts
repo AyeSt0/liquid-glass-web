@@ -19,6 +19,8 @@ import {
   applyLiquidGlassTokens,
   computeLiquidGlassTokens,
   DEFAULT_GLASS_TINT,
+  GLASS_PRESETS,
+  type GlassPresetName,
   type LiquidGlassTokens,
 } from "./tokens.ts";
 
@@ -304,19 +306,62 @@ export function syncLiquidGlassSvgFilters(tokens: LiquidGlassTokens): void {
   }
 }
 
+export interface MountLiquidGlassOptions {
+  /** Initial `0..100` tint (`0` = Clear, `100` = Tinted). Overrides `preset` when provided. */
+  tint?: number;
+  /** Named optical preset: `"crystal"` (8%), `"balanced"` (24%, default), `"frosted"` (72%). */
+  preset?: GlassPresetName;
+  /** Force solid opaque accessibility fallback. */
+  solid?: boolean;
+  /** Optional `localStorage` key to automatically persist user tint & solid preferences. */
+  persistKey?: string;
+}
+
 export interface LiquidGlassController {
   setTint(tint: number, solid?: boolean): LiquidGlassTokens;
+  setPreset(preset: GlassPresetName): LiquidGlassTokens;
+  setSolid(solid: boolean): LiquidGlassTokens;
   getTokens(): LiquidGlassTokens;
   destroy(): void;
+}
+
+function readPersistedGlass(key?: string): { tint?: number; solid?: boolean } | null {
+  if (!key || typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage?.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { tint?: unknown; solid?: unknown };
+    return {
+      tint: typeof parsed.tint === "number" ? parsed.tint : undefined,
+      solid: typeof parsed.solid === "boolean" ? parsed.solid : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedGlass(key: string | undefined, tokens: LiquidGlassTokens): void {
+  if (!key || typeof window === "undefined") return;
+  try {
+    window.localStorage?.setItem(key, JSON.stringify({ tint: tokens.tint, solid: tokens.solid }));
+  } catch {
+    // ignore storage quota / privacy mode errors
+  }
 }
 
 /**
  * One-call framework-agnostic runtime initializer:
  * applies CSS variables, mounts the hidden SVG filter host (on Chromium), watches reduced-transparency,
- * and returns a controller for 60fps `setTint(0..100)` updates and cleanup.
+ * optionally persists user slider preferences to localStorage, and returns a 60fps controller.
  */
-export function mountLiquidGlass(options: { tint?: number; solid?: boolean } = {}): LiquidGlassController {
-  let current = computeLiquidGlassTokens(options.tint ?? DEFAULT_GLASS_TINT, Boolean(options.solid));
+export function mountLiquidGlass(options: MountLiquidGlassOptions = {}): LiquidGlassController {
+  const persisted = readPersistedGlass(options.persistKey);
+  const resolvedTint =
+    persisted?.tint ??
+    options.tint ??
+    (options.preset ? GLASS_PRESETS[options.preset] : DEFAULT_GLASS_TINT);
+  const resolvedSolid = persisted?.solid ?? Boolean(options.solid);
+  let current = computeLiquidGlassTokens(resolvedTint, resolvedSolid);
 
   const syncDom = () => {
     if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -362,6 +407,19 @@ export function mountLiquidGlass(options: { tint?: number; solid?: boolean } = {
   return {
     setTint(tint: number, solid = current.solid) {
       current = computeLiquidGlassTokens(tint, solid);
+      writePersistedGlass(options.persistKey, current);
+      syncDom();
+      return current;
+    },
+    setPreset(preset: GlassPresetName) {
+      current = computeLiquidGlassTokens(GLASS_PRESETS[preset], false);
+      writePersistedGlass(options.persistKey, current);
+      syncDom();
+      return current;
+    },
+    setSolid(solid: boolean) {
+      current = computeLiquidGlassTokens(current.tint, solid);
+      writePersistedGlass(options.persistKey, current);
       syncDom();
       return current;
     },

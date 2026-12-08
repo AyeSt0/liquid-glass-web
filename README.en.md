@@ -13,6 +13,7 @@
 <p>
   <a href="./README.md">简体中文</a> &nbsp;|&nbsp;
   <strong>English</strong> &nbsp;|&nbsp;
+  <a href="./docs/FULL-INTEGRATION-GUIDE.md">Full-App Integration Guide</a> &nbsp;|&nbsp;
   <a href="./docs/SPEC.md">Engineering Spec (SPEC)</a> &nbsp;|&nbsp;
   <a href="./demo/index.html">Interactive Demo</a>
 </p>
@@ -89,14 +90,16 @@ flowchart LR
     COMP --> MERGE
 ```
 
-### L0–L3 Material Layering (Apple HIG Compliant)
+### Full-App L0–L3 UI Kit Surface Map (v1.1)
 
-| Layer | Role | Glass Policy | Class / Filter |
+> **Don't stop at modals**: to reproduce the complete iOS 26 / macOS Tahoe look from the hero showcase above, apply the full UI Kit across your entire app chrome and expose the `Clear ↔ Tinted` slider. See [**Full-App Integration Guide & AI Adoption Prompt**](./docs/FULL-INTEGRATION-GUIDE.md).
+
+| Layer | Target UI Surfaces | Glass Policy | Built-in CSS Classes |
 | :--- | :--- | :--- | :--- |
-| **L0 Content** | Video viewers, node canvases, 3D viewports, timelines | **Strictly Zero Blur** (`backdrop-filter: none !important`) | `.lg-canvas`, `[data-lg-layer="content"]` |
-| **L1 Navigation** | Floating pills, command bars, floating toolbars | Curved meniscus refraction (`#lg-refract-pill`) | `.lg-pill` |
-| **L2 Overlays** | Inspector cards, popovers, dropdowns | Clean backdrop blur + subtle specular border | CSS tokens (`--lg-pill-blur`) |
-| **L3 Modals** | Settings dialogs, confirmation sheets, drawers | **Dual-Zone Window Filter** (`#lg-refract-window`) + `.lg-scrim` | `.lg-scrim` + `.lg-modal` |
+| **L0 Backdrop & Viewport** | Root ambient glow / Video, canvas, 3D stage | Subtle ambient backdrop light; **strictly zero blur on media viewports only** | `.lg-ambient` (glow)<br>`.lg-canvas`, `[data-lg-layer="content"]` |
+| **L1 App Chrome & Pills** | Topbar, sidebar, active nav item, floating command pill, dock | Specular chrome blur + `#lg-refract-pill` curved refraction on pills/docks | `.lg-topbar`, `.lg-sidebar`, `.lg-nav-item.is-active`, `.lg-pill`, `.lg-dock` |
+| **L2 Cards, Popovers & Controls** | Dashboard/Bento cards, inspector panels, popovers, toasts, buttons, segmented controls, inputs | Concentric radii + specular rim + spring hover; `#lg-refract-window` on hero cards & popovers | `.lg-card`, `.lg-card--refract`, `.lg-popover`, `.lg-toast`, `.lg-btn`, `.lg-segmented`, `.lg-input`, `.lg-badge`, `.lg-slider` |
+| **L3 Modals & Drawers** | Settings dialogs, confirmation sheets, side drawers | **Dual-Zone Window Refraction** (`#lg-refract-window`) + `.lg-scrim` | `.lg-scrim` + `.lg-modal` / `.lg-drawer` / `.lg-sheet` |
 
 ---
 

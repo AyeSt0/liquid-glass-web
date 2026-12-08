@@ -29,8 +29,19 @@ export interface LiquidGlassTokens {
   readonly windowRefractScalePx: number;
 }
 
-export const DEFAULT_GLASS_TINT = 32;
-export const DEFAULT_GLASS_MODE: GlassMode = "balanced";
+export const DEFAULT_GLASS_TINT = 24;
+export const DEFAULT_GLASS_MODE: GlassMode = "ultra";
+
+export const GLASS_PRESETS = {
+  /** Maximum curved-bevel refraction & vivid crystal translucency (closest to hero showcase). */
+  crystal: 8,
+  /** Everyday full-app productivity sweet spot: unmistakable curved rim + calm legibility. */
+  balanced: 24,
+  /** High-contrast tinted frosted glass for dense forms & bright sunlight. */
+  frosted: 72,
+} as const;
+
+export type GlassPresetName = keyof typeof GLASS_PRESETS;
 
 export function normalizeGlassTint(value: unknown, fallback = DEFAULT_GLASS_TINT): number {
   const num = typeof value === "number" ? value : Number(value);

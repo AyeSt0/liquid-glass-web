@@ -5,25 +5,39 @@ import { onMounted, onUnmounted, ref } from "vue";
 import {
   computeLiquidGlassTokens,
   DEFAULT_GLASS_TINT,
+  GLASS_PRESETS,
   mountLiquidGlass,
+  type GlassPresetName,
   type LiquidGlassController,
   type LiquidGlassTokens,
 } from "../core/index.ts";
 
 export interface UseLiquidGlassOptions {
   initialTint?: number;
+  preset?: GlassPresetName;
   initialSolid?: boolean;
+  /** Optional localStorage key (e.g. `"app-liquid-glass"`) to persist user slider state across reloads. */
+  persistKey?: string;
 }
 
 export function useLiquidGlass(options: UseLiquidGlassOptions = {}) {
-  const tint = ref(options.initialTint ?? DEFAULT_GLASS_TINT);
+  const defaultTint = options.initialTint ?? (options.preset ? GLASS_PRESETS[options.preset] : DEFAULT_GLASS_TINT);
+  const tint = ref(defaultTint);
   const solid = ref(Boolean(options.initialSolid));
   const tokens = ref<LiquidGlassTokens>(computeLiquidGlassTokens(tint.value, solid.value));
   let controller: LiquidGlassController | null = null;
 
   onMounted(() => {
-    controller = mountLiquidGlass({ tint: tint.value, solid: solid.value });
-    tokens.value = controller.getTokens();
+    controller = mountLiquidGlass({
+      tint: options.initialTint,
+      preset: options.preset,
+      solid: options.initialSolid,
+      persistKey: options.persistKey,
+    });
+    const synced = controller.getTokens();
+    tint.value = synced.tint;
+    solid.value = synced.solid;
+    tokens.value = synced;
   });
 
   onUnmounted(() => {
@@ -36,10 +50,17 @@ export function useLiquidGlass(options: UseLiquidGlassOptions = {}) {
     tokens.value = controller?.setTint(nextTint, solid.value) ?? computeLiquidGlassTokens(nextTint, solid.value);
   };
 
-  const setSolid = (nextSolid: boolean) => {
-    solid.value = nextSolid;
-    tokens.value = controller?.setTint(tint.value, nextSolid) ?? computeLiquidGlassTokens(tint.value, nextSolid);
+  const setPreset = (preset: GlassPresetName) => {
+    const presetTint = GLASS_PRESETS[preset];
+    tint.value = presetTint;
+    solid.value = false;
+    tokens.value = controller?.setPreset(preset) ?? computeLiquidGlassTokens(presetTint, false);
   };
 
-  return { tint, solid, tokens, setTint, setSolid };
+  const setSolid = (nextSolid: boolean) => {
+    solid.value = nextSolid;
+    tokens.value = controller?.setSolid(nextSolid) ?? computeLiquidGlassTokens(tint.value, nextSolid);
+  };
+
+  return { tint, solid, tokens, setTint, setPreset, setSolid };
 }

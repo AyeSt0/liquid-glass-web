@@ -5,15 +5,17 @@ import {
   computeLiquidGlassTokens,
   DEFAULT_GLASS_TINT,
   deriveGlassMode,
+  GLASS_PRESETS,
   normalizeGlassTint,
 } from "../src/core/tokens.ts";
 
 test("normalizeGlassTint clamps bounds cleanly and falls back to DEFAULT_GLASS_TINT", () => {
-  assert.equal(DEFAULT_GLASS_TINT, 32);
+  assert.equal(DEFAULT_GLASS_TINT, 24);
+  assert.deepEqual(GLASS_PRESETS, { crystal: 8, balanced: 24, frosted: 72 });
   assert.equal(normalizeGlassTint(-20), 0);
   assert.equal(normalizeGlassTint(150), 100);
   assert.equal(normalizeGlassTint(49.6), 50);
-  assert.equal(normalizeGlassTint("invalid"), 32);
+  assert.equal(normalizeGlassTint("invalid"), 24);
 });
 
 test("deriveGlassMode maps 0..30 to ultra, 31..100 to balanced, and solid flag to solid", () => {
@@ -69,4 +71,27 @@ test("liquid-glass.css strictly places -webkit-backdrop-filter before backdrop-f
   assert.match(css, /\[data-lg-layer="content"\][\s\S]*backdrop-filter:\s*none\s*!important/);
   assert.match(css, /html\[data-lg-refract="ready"\]/);
   assert.match(css, /@media\s*\(prefers-reduced-transparency:\s*reduce\)/);
+  // Full-App UI Kit surface coverage
+  for (const cls of [
+    ".lg-ambient",
+    ".lg-topbar",
+    ".lg-sidebar",
+    ".lg-nav-item",
+    ".lg-pill",
+    ".lg-dock",
+    ".lg-card",
+    ".lg-card--refract",
+    ".lg-popover",
+    ".lg-toast",
+    ".lg-scrim",
+    ".lg-modal",
+    ".lg-drawer",
+    ".lg-btn",
+    ".lg-segmented",
+    ".lg-input",
+    ".lg-badge",
+    ".lg-slider",
+  ]) {
+    assert.ok(css.includes(cls), `liquid-glass.css must provide full-app surface class ${cls}`);
+  }
 });

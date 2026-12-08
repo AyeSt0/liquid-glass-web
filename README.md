@@ -13,6 +13,7 @@
 <p>
   <strong>简体中文</strong> &nbsp;|&nbsp;
   <a href="./README.en.md">English</a> &nbsp;|&nbsp;
+  <a href="./docs/FULL-INTEGRATION-GUIDE.md">全量整站接入指南（必读）</a> &nbsp;|&nbsp;
   <a href="./docs/SPEC.md">完整工程规范（SPEC）</a> &nbsp;|&nbsp;
   <a href="./demo/index.html">本地交互演练场</a>
 </p>
@@ -89,14 +90,16 @@ flowchart LR
     COMP --> MERGE
 ```
 
-### L0–L3 材质层级规范（遵循 Apple HIG）
+### L0–L3 全站液态玻璃组件清单（v1.1 Full-App UI Kit）
 
-| 层级 | 适用区域 | 材质策略 | 样式类 / 滤镜 |
+> **⚠️ 避免「只改弹窗的半吊子接入」**：要完整复刻上方配图的整站果味液态玻璃观感，请直接全量套用下方内置 UI Kit，并参阅 [**全量整站接入指南（含 AI 一键全量迁移指令）**](./docs/FULL-INTEGRATION-GUIDE.md)。
+
+| 层级 | 适用区域 | 材质策略 | 内置 CSS 样式类 |
 | :--- | :--- | :--- | :--- |
-| **L0 内容层** | 视频预览、节点画布、3D 视口、剪辑时间轴 | **严禁任何模糊**（`backdrop-filter: none !important`） | `.lg-canvas`、`[data-lg-layer="content"]` |
-| **L1 悬浮导航层** | 顶部/底部胶囊、快捷搜索栏、悬浮工具条 | 曲面边缘折射（`#lg-refract-pill`） | `.lg-pill` |
-| **L2 轻浮层** | 属性面板卡片、气泡菜单、下拉列表 | 纯净毛玻璃 + 细腻镜面边框 | CSS 变量（`--lg-pill-blur`） |
-| **L3 模态弹窗层** | 设置中心、确认对话框、大尺寸抽屉 | **双区大窗滤镜**（`#lg-refract-window`）+ `.lg-scrim` | `.lg-scrim` + `.lg-modal` |
+| **L0 环境光 & 内容视口** | 根背景环境光 / 视频、画布、3D 视口 | 根部配柔和环境光供折射；**仅纯媒体视口严格零模糊** | `.lg-ambient`（环境光）<br>`.lg-canvas`、`[data-lg-layer="content"]`（零模糊保护） |
+| **L1 整站主框架与胶囊** | 顶栏、侧边栏、激活导航项、悬浮搜索胶囊、底部 Dock | 顶栏/侧边栏通透镜面磨砂；胶囊/Dock 激活 `#lg-refract-pill` 弯曲折射 | `.lg-topbar`、`.lg-sidebar`、`.lg-nav-item.is-active`、`.lg-pill`、`.lg-dock` |
+| **L2 卡片、浮层与控件** | 仪表盘/Bento 卡片、属性面板、气泡、Toast、按钮、分段控件、输入框 | 同心圆角 + 镜面唇边 + 弹簧微交互；重点卡片与浮层激活 `#lg-refract-window` | `.lg-card`、`.lg-card--refract`、`.lg-popover`、`.lg-toast`、`.lg-btn`、`.lg-segmented`、`.lg-input`、`.lg-badge`、`.lg-slider` |
+| **L3 模态弹窗与抽屉** | 设置中心、确认对话框、侧边抽屉、底部 Sheet | **双区大窗光学折射**（`#lg-refract-window`）+ `.lg-scrim` 柔雾遮罩 | `.lg-scrim` + `.lg-modal` / `.lg-drawer` / `.lg-sheet` |
 
 ---
 
@@ -108,15 +111,20 @@ flowchart LR
 import "@ayest0/liquid-glass-web/styles.css";
 import { mountLiquidGlass } from "@ayest0/liquid-glass-web";
 
-// 挂载内联 SVG 光学滤镜并向 <html> 写入 CSS 变量（默认推荐 tint = 32）
-const glass = mountLiquidGlass({ tint: 32 });
+// 挂载内联 SVG 光学滤镜并向 <html> 写入 CSS 变量
+// preset 支持："crystal" (8% 极致果味通透) | "balanced" (24% 日常平衡) | "frosted" (72% 高对比磨砂)
+const glass = mountLiquidGlass({
+  preset: "crystal",
+  persistKey: "app-liquid-glass",
+});
 
-// 绑定 0–100 透明度滑块，60fps 无级调节
+// 绑定 0–100 透明度滑块，60fps 无级调节（自动持久化到 localStorage）
 slider.addEventListener("input", (e) => {
   glass.setTint(Number((e.target as HTMLInputElement).value));
 });
 
-// 随时切换无障碍实心模式
+// 一键切换预设或无障碍实心模式
+glass.setPreset("balanced");
 glass.setSolid(true);
 
 // 卸载清理
@@ -145,13 +153,22 @@ import "@ayest0/liquid-glass-web/styles.css";
 import { useLiquidGlass } from "@ayest0/liquid-glass-web/react";
 
 export function AppearancePanel() {
-  const { tint, solid, setTint, setSolid } = useLiquidGlass({ initialTint: 32 });
+  const { tint, solid, setTint, setPreset, setSolid } = useLiquidGlass({
+    preset: "crystal",
+    persistKey: "app-liquid-glass",
+  });
 
   return (
     <div className="lg-modal p-6">
+      <div className="lg-segmented">
+        <button type="button" onClick={() => setPreset("crystal")}>通透</button>
+        <button type="button" onClick={() => setPreset("balanced")}>平衡</button>
+        <button type="button" onClick={() => setPreset("frosted")}>磨砂</button>
+      </div>
       <label>
         通透 ↔ 磨砂（{tint}%）
         <input
+          className="lg-slider"
           type="range"
           min={0}
           max={100}
@@ -159,7 +176,7 @@ export function AppearancePanel() {
           onChange={(e) => setTint(Number(e.target.value))}
         />
       </label>
-      <button type="button" onClick={() => setSolid(!solid)}>
+      <button className="lg-btn" type="button" onClick={() => setSolid(!solid)}>
         {solid ? "关闭实心模式" : "开启实心模式"}
       </button>
     </div>

@@ -1,6 +1,6 @@
 {
   "name": "@ayest0/liquid-glass-web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency Apple Liquid Glass (iOS 26 / macOS Tahoe) dual-zone SVG optical refraction engine for Web, Electron, and WebView2.",
   "license": "MIT",
   "author": "AyeSt0",
