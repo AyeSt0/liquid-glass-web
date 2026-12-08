@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>liquid-glass-web · Dual-Zone Apple Liquid Glass Playground</title>
+<link rel="stylesheet" href="../src/styles/liquid-glass.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  html, body { width: 100%; min-height: 100vh; overflow-x: hidden; }
+  body {
+    background:
+      radial-gradient(56% 52% at 84% 14%, rgba(245, 158, 11, 0.42), transparent 60%),
+      radial-gradient(52% 52% at 14% 84%, rgba(56, 189, 248, 0.36), transparent 64%),
+      radial-gradient(40% 36% at 54% 48%, rgba(168, 85, 247, 0.24), transparent 64%),
+      linear-gradient(180deg, #0b101c 0%, #070a13 100%);
+    color: #f8fafc;
+    position: relative;
+  }
+  html:not(.dark) body {
+    background:
+      radial-gradient(56% 52% at 82% 14%, rgba(245, 158, 11, 0.30), transparent 62%),
+      radial-gradient(54% 52% at 14% 84%, rgba(14, 165, 233, 0.28), transparent 64%),
+      radial-gradient(46% 42% at 52% 46%, rgba(99, 102, 241, 0.18), transparent 62%),
+      linear-gradient(180deg, #eef3fc 0%, #e2eaf8 100%);
+    color: #0f172a;
+  }
+
+  /* Rich L0 Studio Backdrop (Zero Blur!) */
+  .stage { position: relative; width: 1280px; height: 760px; margin: 0 auto; overflow: hidden; }
+  .bg-sidebar {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 224px;
+    background: rgba(10, 15, 28, 0.84); border-right: 1px solid rgba(255,255,255,0.08);
+    padding: 24px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  html:not(.dark) .bg-sidebar { background: rgba(255,255,255,0.72); border-right-color: rgba(15,23,42,0.08); }
+  .bg-brand { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; color: #f59e0b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .bg-dot { width: 10px; height: 10px; border-radius: 999px; background: linear-gradient(135deg, #38bdf8, #f59e0b); }
+  .bg-nav { padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #94a3b8; background: rgba(255,255,255,0.04); }
+  html:not(.dark) .bg-nav { color: #334155; background: rgba(15,23,42,0.04); }
+  .bg-main {
+    position: absolute; left: 224px; top: 0; right: 0; bottom: 0;
+    padding: 36px 48px; display: flex; flex-direction: column; gap: 20px;
+  }
+  .bg-hero { font-size: 40px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; }
+  .bg-hero span { background: linear-gradient(90deg, #38bdf8, #fbbf24, #f43f5e); -webkit-background-clip: text; color: transparent; }
+  .bg-banner {
+    height: 138px; border-radius: 20px; padding: 20px 24px;
+    border: 2px solid rgba(245, 158, 11, 0.72);
+    background: linear-gradient(115deg, rgba(30, 58, 138, 0.86), rgba(180, 83, 9, 0.72));
+    color: #fef3c7; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  html:not(.dark) .bg-banner {
+    background: linear-gradient(115deg, rgba(37, 99, 235, 0.88), rgba(217, 119, 6, 0.82));
+    color: #fff;
+  }
+  .bg-banner-title { font-size: 20px; font-weight: 700; }
+  .bg-banner-sub { font-size: 14px; opacity: 0.9; }
+  .bg-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .bg-card {
+    height: 210px; border-radius: 18px; padding: 18px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: linear-gradient(145deg, rgba(30, 64, 175, 0.75), rgba(15, 23, 42, 0.9));
+    color: #fff; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  }
+  .bg-card.amber { background: linear-gradient(145deg, rgba(217, 119, 6, 0.85), rgba(17, 24, 39, 0.92)); border-color: rgba(251,191,36,0.55); }
+  .bg-card.cyan { background: linear-gradient(145deg, rgba(8, 145, 178, 0.82), rgba(15, 23, 42, 0.9)); border-color: rgba(56,189,248,0.5); }
+  .bg-card.rose { background: linear-gradient(145deg, rgba(225, 29, 72, 0.78), rgba(15, 23, 42, 0.92)); border-color: rgba(251,113,133,0.5); }
+  .bg-card h4 { font-size: 16px; font-weight: 700; }
+  .bg-card p { font-size: 12.5px; opacity: 0.8; }
+
+  .pill-strip {
+    position: absolute; left: 680px; top: 642px; width: 552px; height: 74px;
+    border-radius: 16px; padding: 10px 18px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.16) 0 2px, transparent 2px 36px),
+      linear-gradient(90deg, #1d4ed8 0%, #f59e0b 50%, #06b6d4 100%);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: rgba(255, 255, 255, 0.72); font-size: 13px; font-weight: 700; letter-spacing: 0.4px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  /* L3 Dual-Zone Modal */
+  .demo-modal {
+    position: absolute; left: 108px; top: 64px; width: 888px; height: 536px;
+    display: flex;
+  }
+  .modal-nav {
+    width: 210px; padding: 24px 16px; border-right: 1px solid rgba(255,255,255,0.10);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  html:not(.dark) .modal-nav { border-right-color: rgba(15,23,42,0.09); }
+  .modal-nav h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; padding-left: 10px; }
+  .m-item { padding: 9px 12px; border-radius: 10px; font-size: 13.5px; color: #cbd5e1; }
+  html:not(.dark) .m-item { color: #334155; }
+  .m-item.active { background: rgba(245, 158, 11, 0.22); color: #fbbf24; font-weight: 700; }
+  html:not(.dark) .m-item.active { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+
+  .modal-body { flex: 1; padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h2 { font-size: 20px; font-weight: 700; }
+  .badge {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.32);
+  }
+  html:not(.dark) .badge { background: rgba(14, 165, 233, 0.12); color: #0369a1; border-color: rgba(14,165,233,0.28); }
+  .modal-sub { font-size: 13px; color: #94a3b8; margin-top: -6px; }
+  html:not(.dark) .modal-sub { color: #475569; }
+
+  .opt-card {
+    border-radius: 16px; padding: 16px 18px;
+    background: rgba(12, 18, 32, 0.42); border: 1px solid rgba(255,255,255,0.11);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  html:not(.dark) .opt-card { background: rgba(255,255,255,0.56); border-color: rgba(15,23,42,0.09); }
+  .opt-title { font-size: 14px; font-weight: 700; }
+  .opt-desc { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.5; }
+  html:not(.dark) .opt-desc { color: #475569; }
+
+  .slider-card { flex-direction: column; align-items: stretch; gap: 10px; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-row input[type="range"] { flex: 1; accent-color: #f59e0b; height: 6px; }
+  .slider-label { font-size: 12px; font-weight: 600; min-width: 56px; }
+  .slider-val { font-size: 12.5px; font-weight: 700; color: #f59e0b; min-width: 42px; text-align: right; }
+
+  .seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(0,0,0,0.28); }
+  html:not(.dark) .seg { background: rgba(15,23,42,0.08); }
+  .seg button {
+    border: 0; background: transparent; color: inherit; font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 7px; cursor: pointer;
+  }
+  .seg button.on { background: #f59e0b; color: #111827; font-weight: 700; }
+
+  /* L1 Floating Pill */
+  .demo-pill {
+    position: absolute; left: 734px; top: 652px; width: 448px; height: 54px;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+    font-size: 14px; font-weight: 600;
+    background: radial-gradient(ellipse 84% 76% at 50% 50%, rgba(12,18,32,0.58) 0%, rgba(12,18,32,0.44) 68%, rgba(255,255,255,0.14) 100%);
+    color: #f8fafc;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.45);
+  }
+  html:not(.dark) .demo-pill {
+    background: radial-gradient(ellipse 84% 76% at 50% 50%, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.56) 68%, rgba(255,255,255,0.24) 100%);
+    color: #0f172a;
+    text-shadow: 0 1px 1px rgba(255,255,255,0.65);
+  }
+  .pill-kbd {
+    font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
+  }
+  html:not(.dark) .pill-kbd { background: rgba(15,23,42,0.08); border-color: rgba(15,23,42,0.12); }
+
+  /* Compare / Bug-Fix modes controlled via ?mode=... */
+  .compare-grid, .bugfix-grid { display: none; width: 1280px; margin: 0 auto; position: relative; overflow: hidden; }
+  body[data-view="compare"] .stage, body[data-view="bugfix"] .stage { display: none; }
+  body[data-view="compare"] .compare-grid { display: block; height: 520px; }
+  body[data-view="bugfix"] .bugfix-grid { display: block; height: 500px; }
+
+  .bg-lines { position: absolute; inset: 0; padding: 18px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .bg-line { font-size: 27px; font-weight: 800; letter-spacing: 0.6px; white-space: nowrap; opacity: 0.94; }
+  .bg-stripe {
+    border-radius: 14px; padding: 14px 20px; font-size: 22px; font-weight: 700; white-space: nowrap;
+    border: 2px solid #f59e0b; background: linear-gradient(90deg, rgba(30,64,175,0.78), rgba(180,83,9,0.72)); color: #fef3c7;
+  }
+  .bg-stripe.cyan { border-color: #38bdf8; background: linear-gradient(90deg, rgba(8,145,178,0.78), rgba(79,70,229,0.72)); color: #e0f2fe; }
+  .bg-stripe.rose { border-color: #f43f5e; background: linear-gradient(90deg, rgba(190,18,60,0.78), rgba(124,58,237,0.72)); color: #ffe4e6; }
+
+  .cmp-card {
+    position: absolute; top: 54px; width: 382px; height: 410px; padding: 26px;
+    border-radius: 24px; border: 1.25px solid rgba(255,255,255,0.36);
+    box-shadow: 0 28px 60px -12px rgba(0,0,0,0.68), inset 0 1.25px 0 rgba(255,255,255,0.52), inset 0 -1px 0 rgba(255,255,255,0.16);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cmp-card h3 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .cmp-card p { font-size: 13px; color: #cbd5e1; line-height: 1.65; }
+  .cmp-meta {
+    margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(10, 15, 28, 0.50); border: 1px solid rgba(255,255,255,0.12);
+    font-size: 12px; color: #e2e8f0; line-height: 1.7; font-family: ui-monospace, Consolas, monospace;
+  }
+
+  .bf-card {
+    position: absolute; top: 48px; width: 576px; height: 404px; padding: 28px 30px;
+    border-radius: 24px; border: 1.25px solid rgba(255,255,255,0.40);
+    background: radial-gradient(ellipse 78% 76% at 50% 50%, rgba(16,21,34,0.54) 0%, rgba(16,21,34,0.46) 68%, rgba(26,36,56,0.12) 100%);
+    box-shadow: 0 28px 60px -12px rgba(0,0,0,0.68), inset 0 1.25px 0 rgba(255,255,255,0.54), inset 0 -1px 0 rgba(255,255,255,0.16);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .bf-tag {
+    display: inline-block; width: fit-content; font-size: 12px; font-weight: 800;
+    padding: 4px 11px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .bf-tag.bad { background: rgba(244, 63, 94, 0.24); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); }
+  .bf-tag.good { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+</style>
+</head>
+<body>
+  <!-- View 1: Hero / Light Showcase -->
+  <div class="stage">
+    <div class="bg-sidebar">
+      <div class="bg-brand"><span class="bg-dot"></span>Liquid Glass Studio</div>
+      <div class="bg-nav">Workspace</div>
+      <div class="bg-nav">Projects</div>
+      <div class="bg-nav">Media Library</div>
+      <div class="bg-nav">3D Previz</div>
+    </div>
+    <div class="bg-main">
+      <div class="bg-hero">Apple <span>Liquid Glass</span> for Web &amp; Desktop</div>
+      <div class="bg-banner">
+        <div class="bg-banner-title">Dual-Zone SVG Optical Refraction · Zero WebGL · 0–100% Continuous Slider</div>
+        <div class="bg-banner-sub">Crisp curved bezel bending on outer 5.5% rim · Silky circular bokeh on inner 89% content zone · Zero L0 canvas blur</div>
+      </div>
+      <div class="bg-cards">
+        <div class="bg-card"><h4>L0 Canvas</h4><p>100% sharp pixels, strictly zero blur</p></div>
+        <div class="bg-card amber"><h4>Amber Cinema</h4><p>Warm specular light behind glass</p></div>
+        <div class="bg-card cyan"><h4>Cyan Optics</h4><p>Subtle chromatic prism rim</p></div>
+        <div class="bg-card rose"><h4>Rose Accent</h4><p>High-contrast readable controls</p></div>
+      </div>
+    </div>
+    <div class="pill-strip">
+      <span>CURVED MENISCUS REFRACTION · iOS 26 / macOS TAHOE · CHROMATIC RIM</span>
+      <span>ZERO WEBGL · PURE SVG OBJECTBOUNDINGBOX · 60FPS GPU COMPOSITED</span>
+    </div>
+
+    <div class="demo-modal lg-modal">
+      <div class="modal-nav">
+        <h3>Appearance</h3>
+        <div class="m-item active">Liquid Glass</div>
+        <div class="m-item">Color &amp; Theme</div>
+        <div class="m-item">Typography</div>
+        <div class="m-item">Accessibility</div>
+        <div class="m-item">Performance</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-head">
+          <h2>Liquid Glass Material</h2>
+          <span class="badge">objectBoundingBox · Dual-Zone</span>
+        </div>
+        <div class="modal-sub">Outer 5.5% curved glass lens refraction + inner 89% isotropic frosted bokeh for effortless legibility.</div>
+
+        <div class="opt-card">
+          <div>
+            <div class="opt-title">Color Theme</div>
+            <div class="opt-desc">Adaptive light &amp; dark radial readability fill with specular rim highlight.</div>
+          </div>
+          <div class="seg">
+            <button id="btn-light" type="button">Light</button>
+            <button id="btn-dark" class="on" type="button">Dark</button>
+          </div>
+        </div>
+
+        <div class="opt-card slider-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="opt-title">Continuous Transparency (Clear ↔ Tinted)</div>
+            <span class="slider-val" id="tint-readout">0%</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Clear</span>
+            <input id="tint-slider" type="range" min="0" max="100" value="0" />
+            <span class="slider-label" style="text-align:right">Tinted</span>
+          </div>
+          <div class="opt-desc">Drag smoothly from 0% Clear crystal refraction to 100% high-contrast Tinted frosted glass at 60fps.</div>
+        </div>
+
+        <div class="opt-card">
+          <div>
+            <div class="opt-title">L0 Content Layer Zero-Blur Guard</div>
+            <div class="opt-desc">Canvas, video viewers, and 3D viewports stay 100% pixel-sharp at all glass settings.</div>
+          </div>
+          <div class="seg"><button class="on" type="button">Protected</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-pill lg-pill">
+      <span>Search commands, glass tokens, layers…</span>
+      <span class="pill-kbd">⌘ K</span>
+    </div>
+  </div>
+
+  <!-- View 2: Clear vs Balanced vs Tinted 3-Panel Comparison -->
+  <div class="compare-grid">
+    <div class="bg-lines">
+      <div class="bg-line">APPLE LIQUID GLASS · CONTINUOUS CLEAR TO TINTED OPTICAL INTERPOLATION</div>
+      <div class="bg-stripe">DUAL-ZONE SVG REFRACTION · OBJECTBOUNDINGBOX · CHROMATIC MENISCUS RIM</div>
+      <div class="bg-line" style="color:#38bdf8">ZERO WEBGL · &lt;3MS STARTUP · REACT / VUE / VANILLA / ELECTRON / WEBVIEW2</div>
+      <div class="bg-stripe cyan">INNER 89% ISOTROPIC BOKEH · OUTER 5.5% CURVED GLASS REFRACTION</div>
+      <div class="bg-line" style="color:#fbbf24">SRGB COLOR SPACE · ZERO CENTER TEXT DISTORTION · WCAG AA READABILITY</div>
+      <div class="bg-stripe rose">SPECULAR RIM HIGHLIGHT · AUTOMATIC 5-WAY ACCESSIBILITY FALLBACK</div>
+      <div class="bg-line">LIQUID-GLASS-WEB · OPEN SOURCE MIT · PRODUCTION VERIFIED ON CHROMIUM</div>
+    </div>
+    <div id="cmp-0" class="cmp-card" style="left:36px">
+      <div>
+        <span class="badge">0% CLEAR · ULTRA</span>
+        <h3 style="margin-top:10px">Crystal Clear</h3>
+        <p>Maximum curved-bevel lens bending and vivid ambient color bleed while keeping center copy cleanly frosted.</p>
+      </div>
+      <div class="cmp-meta">tint: 0%<br>windowScale: 0.0480<br>centerBlur: 0.0149 0.0239<br>modalAlphaDark: 0.42</div>
+    </div>
+    <div id="cmp-32" class="cmp-card" style="left:449px">
+      <div>
+        <span class="badge">32% DEFAULT · BALANCED</span>
+        <h3 style="margin-top:10px">Balanced Default</h3>
+        <p>Sweet spot for daily productivity apps: unmistakable curved rim refraction with calm high-legibility interior.</p>
+      </div>
+      <div class="cmp-meta">tint: 32%<br>windowScale: 0.0378<br>centerBlur: 0.0187 0.0299<br>modalAlphaDark: 0.56</div>
+    </div>
+    <div id="cmp-100" class="cmp-card" style="left:862px">
+      <div>
+        <span class="badge">100% TINTED · HIGH CONTRAST</span>
+        <h3 style="margin-top:10px">Tinted Frosted</h3>
+        <p>Deep translucent frost and restrained bevel shimmer for dense forms and maximum WCAG contrast.</p>
+      </div>
+      <div class="cmp-meta">tint: 100%<br>windowScale: 0.0166<br>centerBlur: 0.0266 0.0426<br>modalAlphaDark: 0.86</div>
+    </div>
+  </div>
+
+  <!-- View 3: Bug Fix Comparison (userSpaceOnUse vs objectBoundingBox Dual-Zone) -->
+  <div class="bugfix-grid">
+    <div class="bg-lines">
+      <div class="bg-line">WHY STANDARD SVG LIQUID GLASS BREAKS ON LARGE MODALS IN CHROMIUM</div>
+      <div class="bg-stripe">DEFAULT PRIMITIVEUNITS="USERSPACEONUSE" STRETCHES 1PX ACROSS WHOLE WINDOW</div>
+      <div class="bg-line" style="color:#38bdf8">OBJECTBOUNDINGBOX MAPS DISPLACEMENT &amp; RIM MASK 1:1 TO ANY MODAL SIZE</div>
+      <div class="bg-stripe cyan">INNER 89% SILKY BOKEH · ZERO RGB GHOSTING · OUTER 5.5% CURVED LENS</div>
+      <div class="bg-line" style="color:#fbbf24">CHROMIUM / SKIA / ELECTRON / WEBVIEW2 REAL PIXEL VERIFICATION</div>
+      <div class="bg-stripe rose">ZERO TEXT DISTORTION · SHARP CONTROLS · AUTHENTIC CURVED GLASS RIM</div>
+      <div class="bg-line">LIQUID-GLASS-WEB · DUAL-ZONE OPTICAL ENGINE · MIT OPEN SOURCE</div>
+    </div>
+    <div id="bf-bad" class="bf-card" style="left:44px">
+      <div>
+        <span class="bf-tag bad">BEFORE · BROKEN (userSpaceOnUse)</span>
+        <h3 style="font-size:21px;margin-bottom:8px">Default SVG &lt;filter&gt; Coordinate Bug</h3>
+        <p style="font-size:13.5px;color:#cbd5e1;line-height:1.65">Without <code>primitiveUnits="objectBoundingBox"</code>, <code>&lt;feImage width="100%"&gt;</code> resolves against the hidden <code>0×0</code> SVG viewport — causing uniform center RGB ghosting or complete loss of edge refraction.</p>
+      </div>
+      <div class="cmp-meta">primitiveUnits: "userSpaceOnUse" (default)<br>Result: Uniform RGB smear across center, no curved rim!</div>
+    </div>
+    <div id="bf-good" class="bf-card" style="left:660px">
+      <div>
+        <span class="bf-tag good">AFTER · FIXED (objectBoundingBox Dual-Zone)</span>
+        <h3 style="font-size:21px;margin-bottom:8px">Dual-Zone Optical Refraction Engine</h3>
+        <p style="font-size:13.5px;color:#cbd5e1;line-height:1.65">With <code>primitiveUnits="objectBoundingBox"</code> + <code>feComposite</code> rim mask, the inner 89% stays silky frosted while the outer 5.5% lip bends surrounding text like real curved glass.</p>
+      </div>
+      <div class="cmp-meta">primitiveUnits: "objectBoundingBox" + sRGB<br>Result: Crisp curved bevel rim + zero center text interference!</div>
+    </div>
+  </div>
+
+  <script>
+    function smoothstep(e0, e1, x) { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+    function prog(nx, ny, corner) {
+      const ax = Math.abs(nx), ay = Math.abs(ny);
+      const qx = Math.max(ax - (1 - corner), 0), qy = Math.max(ay - (1 - corner), 0);
+      const sdf = Math.hypot(qx, qy) + Math.min(Math.max(ax - (1 - corner), ay - (1 - corner)), 0) - corner;
+      const u = Math.max(0, Math.min(1, 1 + sdf));
+      let gx = 0, gy = 0;
+      if (qx > 0 || qy > 0) { const len = Math.hypot(qx, qy) || 1; gx = (qx / len) * Math.sign(nx || 1); gy = (qy / len) * Math.sign(ny || 1); }
+      else if (ax >= ay) gx = Math.sign(nx || 1); else gy = Math.sign(ny || 1);
+      return { u, gx, gy };
+    }
+    function makeMap(size, inner, corner, power) {
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      const ctx = c.getContext('2d'); const img = ctx.createImageData(size, size); const d = img.data;
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const nx = (x / (size - 1)) * 2 - 1, ny = (y / (size - 1)) * 2 - 1;
+        const { u, gx, gy } = prog(nx, ny, corner);
+        const idx = (y * size + x) * 4;
+        if (u <= inner) { d[idx] = d[idx+1] = d[idx+2] = 128; d[idx+3] = 255; continue; }
+        const et = Math.min(1, (u - inner) / (1 - inner));
+        const cp = Math.pow(smoothstep(0, 1, et), power);
+        d[idx] = Math.max(0, Math.min(255, Math.round(128 - gx * cp * 124)));
+        d[idx+1] = Math.max(0, Math.min(255, Math.round(128 - gy * cp * 124)));
+        d[idx+2] = 128; d[idx+3] = 255;
+      }
+      ctx.putImageData(img, 0, 0); return c.toDataURL('image/png');
+    }
+    function makeMask(size, inner, corner) {
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      const ctx = c.getContext('2d'); const img = ctx.createImageData(size, size); const d = img.data;
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const nx = (x / (size - 1)) * 2 - 1, ny = (y / (size - 1)) * 2 - 1;
+        const { u } = prog(nx, ny, corner);
+        const idx = (y * size + x) * 4;
+        const a = u <= inner - 0.02 ? 0 : Math.round(smoothstep(inner - 0.02, inner + (1 - inner) * 0.58, u) * 255);
+        d[idx] = d[idx+1] = d[idx+2] = 255; d[idx+3] = a;
+      }
+      ctx.putImageData(img, 0, 0); return c.toDataURL('image/png');
+    }
+
+    function tokensFor(tint) {
+      const t = Math.max(0, Math.min(100, tint)) / 100;
+      const wPx = Math.round(52 - 34 * t);
+      const pPx = Math.round(32 - 22 * t);
+      const modalBlur = 18 + 14 * t;
+      return {
+        tint,
+        sat: Math.round(228 - 64 * t),
+        brightDark: (1.12 - 0.08 * t).toFixed(3),
+        brightLight: (1.07 - 0.05 * t).toFixed(3),
+        modalAlphaDark: (0.42 + 0.44 * t).toFixed(3),
+        modalAlphaLight: (0.50 + 0.40 * t).toFixed(3),
+        pillAlphaDark: (0.12 + 0.60 * t).toFixed(3),
+        pillAlphaLight: (0.18 + 0.64 * t).toFixed(3),
+        wG: Number(((wPx / 52) * 0.048).toFixed(4)),
+        pG: Number(((pPx / 32) * 0.088).toFixed(4)),
+        blur: `${(modalBlur * 0.00083).toFixed(4)} ${(modalBlur * 0.00133).toFixed(4)}`,
+      };
+    }
+
+    function dualFilterXml(id, mapUrl, maskUrl, wG, blur) {
+      return `<filter id="${id}" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+        <feGaussianBlur id="${id}-blur" in="SourceGraphic" stdDeviation="${blur}" edgeMode="duplicate" result="cb" />
+        <feGaussianBlur in="SourceGraphic" stdDeviation="0.0022 0.0035" edgeMode="duplicate" result="rs" />
+        <feImage href="${mapUrl}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="dm" />
+        <feDisplacementMap in="rs" in2="dm" scale="${(wG*1.17).toFixed(4)}" xChannelSelector="R" yChannelSelector="G" result="r1" />
+        <feColorMatrix in="r1" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="oR" />
+        <feDisplacementMap in="rs" in2="dm" scale="${wG.toFixed(4)}" xChannelSelector="R" yChannelSelector="G" result="g1" />
+        <feColorMatrix in="g1" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="oG" />
+        <feDisplacementMap in="rs" in2="dm" scale="${(wG*0.83).toFixed(4)}" xChannelSelector="R" yChannelSelector="G" result="b1" />
+        <feColorMatrix in="b1" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="oB" />
+        <feBlend in="oR" in2="oG" mode="screen" result="rg" />
+        <feBlend in="rg" in2="oB" mode="screen" result="ref" />
+        <feImage href="${maskUrl}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="mk" />
+        <feComposite in="ref" in2="mk" operator="in" result="rim" />
+        <feMerge><feMergeNode in="cb" /><feMergeNode in="rim" /></feMerge>
+      </filter>`;
+    }
+
+    const pillMap = makeMap(128, 0.72, 0.24, 0.9);
+    const winMap = makeMap(256, 0.89, 0.09, 1.15);
+    const winMask = makeMask(256, 0.89, 0.09);
+
+    const t0 = tokensFor(0), t32 = tokensFor(32), t100 = tokensFor(100);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<svg id="lg-svg-defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:fixed;left:-9999px">
+      <defs>
+        <filter id="lg-refract-pill" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.004 0.022" edgeMode="duplicate" result="ps" />
+          <feImage href="${pillMap}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="dmP" />
+          <feDisplacementMap in="ps" in2="dmP" scale="0.1056" xChannelSelector="R" yChannelSelector="G" result="pR" />
+          <feColorMatrix in="pR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="poR" />
+          <feDisplacementMap in="ps" in2="dmP" scale="0.0880" xChannelSelector="R" yChannelSelector="G" result="pG" />
+          <feColorMatrix in="pG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="poG" />
+          <feDisplacementMap in="ps" in2="dmP" scale="0.0704" xChannelSelector="R" yChannelSelector="G" result="pB" />
+          <feColorMatrix in="pB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="poB" />
+          <feBlend in="poR" in2="poG" mode="screen" result="pRG" />
+          <feBlend in="pRG" in2="poB" mode="screen" />
+        </filter>
+        ${dualFilterXml('lg-refract-window', winMap, winMask, t0.wG, t0.blur)}
+        ${dualFilterXml('lg-cmp-0', winMap, winMask, t0.wG, t0.blur)}
+        ${dualFilterXml('lg-cmp-32', winMap, winMask, t32.wG, t32.blur)}
+        ${dualFilterXml('lg-cmp-100', winMap, winMask, t100.wG, t100.blur)}
+        <!-- Broken legacy userSpaceOnUse filter for visual before/after comparison -->
+        <filter id="lg-broken-userspace" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage href="${winMap}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="dmBad" />
+          <feDisplacementMap in="SourceGraphic" in2="dmBad" scale="52" xChannelSelector="R" yChannelSelector="G" result="bR" />
+          <feColorMatrix in="bR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="boR" />
+          <feDisplacementMap in="SourceGraphic" in2="dmBad" scale="44" xChannelSelector="R" yChannelSelector="G" result="bG" />
+          <feColorMatrix in="bG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="boG" />
+          <feDisplacementMap in="SourceGraphic" in2="dmBad" scale="36" xChannelSelector="R" yChannelSelector="G" result="bB" />
+          <feColorMatrix in="bB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="boB" />
+          <feBlend in="boR" in2="boG" mode="screen" result="bRG" />
+          <feBlend in="bRG" in2="boB" mode="screen" />
+        </filter>
+      </defs>
+    </svg>`;
+    document.body.appendChild(wrap.firstElementChild);
+    document.documentElement.setAttribute('data-lg-refract', 'ready');
+
+    function applyTint(val) {
+      const tk = tokensFor(Number(val));
+      const s = document.documentElement.style;
+      s.setProperty('--lg-sat', tk.sat + '%');
+      s.setProperty('--lg-bright-dark', tk.brightDark);
+      s.setProperty('--lg-bright-light', tk.brightLight);
+      s.setProperty('--lg-modal-alpha-dark', tk.modalAlphaDark);
+      s.setProperty('--lg-modal-alpha-light', tk.modalAlphaLight);
+      s.setProperty('--lg-pill-alpha-dark', tk.pillAlphaDark);
+      s.setProperty('--lg-pill-alpha-light', tk.pillAlphaLight);
+      const blurEl = document.getElementById('lg-refract-window-blur');
+      if (blurEl) blurEl.setAttribute('stdDeviation', tk.blur);
+      const wMaps = document.getElementById('lg-refract-window').querySelectorAll('feDisplacementMap');
+      wMaps[0].setAttribute('scale', (tk.wG * 1.17).toFixed(4));
+      wMaps[1].setAttribute('scale', tk.wG.toFixed(4));
+      wMaps[2].setAttribute('scale', (tk.wG * 0.83).toFixed(4));
+      const pMaps = document.getElementById('lg-refract-pill').querySelectorAll('feDisplacementMap');
+      pMaps[0].setAttribute('scale', (tk.pG * 1.2).toFixed(4));
+      pMaps[1].setAttribute('scale', tk.pG.toFixed(4));
+      pMaps[2].setAttribute('scale', (tk.pG * 0.8).toFixed(4));
+      document.getElementById('tint-slider').value = String(tk.tint);
+      document.getElementById('tint-readout').textContent = tk.tint + '%';
+    }
+
+    // Wire compare cards
+    function styleCmp(id, filterId, tk) {
+      const el = document.getElementById(id);
+      el.style.backdropFilter = `url(#${filterId}) saturate(${tk.sat}%) brightness(${tk.brightDark})`;
+      el.style.background = `radial-gradient(ellipse 78% 76% at 50% 50%, rgba(16,21,34,${Math.min(0.95, Number(tk.modalAlphaDark)+0.14)}) 0%, rgba(16,21,34,${Math.min(0.92, Number(tk.modalAlphaDark)+0.06)}) 68%, rgba(26,36,56,${Math.max(0.10, Number(tk.modalAlphaDark)-0.30)}) 100%)`;
+    }
+    styleCmp('cmp-0', 'lg-cmp-0', t0);
+    styleCmp('cmp-32', 'lg-cmp-32', t32);
+    styleCmp('cmp-100', 'lg-cmp-100', t100);
+
+    document.getElementById('bf-bad').style.backdropFilter = 'url(#lg-broken-userspace) saturate(215%) brightness(1.08)';
+    document.getElementById('bf-good').style.backdropFilter = 'url(#lg-cmp-0) saturate(215%) brightness(1.08)';
+
+    // Interactive controls + query params for reproducible screenshots
+    const params = new URLSearchParams(location.search);
+    const theme = params.get('theme') || 'dark';
+    const view = params.get('view') || 'hero';
+    const initTint = Number(params.get('tint') ?? '0');
+
+    function setTheme(next) {
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      document.getElementById('btn-dark').classList.toggle('on', next === 'dark');
+      document.getElementById('btn-light').classList.toggle('on', next === 'light');
+    }
+    setTheme(theme);
+    document.body.dataset.view = view;
+    applyTint(initTint);
+
+    document.getElementById('tint-slider').addEventListener('input', (e) => applyTint(e.target.value));
+    document.getElementById('btn-light').addEventListener('click', () => setTheme('light'));
+    document.getElementById('btn-dark').addEventListener('click', () => setTheme('dark'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "name": "@ayest0/liquid-glass-web",
+  "version": "1.0.0",
+  "description": "Zero-dependency Apple Liquid Glass (iOS 26 / macOS Tahoe) dual-zone SVG optical refraction engine for Web, Electron, and WebView2.",
+  "license": "MIT",
+  "author": "AyeSt0",
+  "type": "module",
+  "keywords": [
+    "liquid-glass",
+    "apple-liquid-glass",
+    "ios-26",
+    "macos-tahoe",
+    "glassmorphism",
+    "backdrop-filter",
+    "svg-filter",
+    "feDisplacementMap",
+    "electron",
+    "webview2",
+    "react",
+    "vue",
+    "css"
+  ],
+  "homepage": "https://github.com/AyeSt0/liquid-glass-web#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AyeSt0/liquid-glass-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AyeSt0/liquid-glass-web/issues"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core/index.ts",
+    "./react": "./src/react/index.ts",
+    "./vue": "./src/vue/index.ts",
+    "./styles.css": "./src/styles/liquid-glass.css"
+  },
+  "files": [
+    "src",
+    "docs/SPEC.md",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "demo:screenshots": "node demo/render-screenshots.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "vue": { "optional": true }
+  }
+}

@@ -1,0 +1,130 @@
+/* ==========================================================================
+   @ayest0/liquid-glass-web · Apple Liquid Glass CSS Tokens & Surface Classes
+   L0 Content (zero blur) · L1 Floating Pill · L2 Card/Popover · L3 Dual-Zone Modal
+   Note: -webkit-backdrop-filter ALWAYS precedes backdrop-filter to prevent
+   LightningCSS / Vite bundler stripping and keep Safari fallback intact.
+   ========================================================================== */
+
+:root {
+  /* Concentric Radius Ladder */
+  --lg-radius-window: 24px;
+  --lg-radius-dialog: 20px;
+  --lg-radius-card: 16px;
+  --lg-radius-control: 10px;
+  --lg-radius-pill: 9999px;
+
+  /* Spring Motion */
+  --lg-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Continuous Optical Defaults (tint = 32) */
+  --lg-tint: 32;
+  --lg-pill-blur: 6.48px;
+  --lg-modal-blur: 22.48px;
+  --lg-scrim-blur: 4.6px;
+  --lg-sat: 208%;
+  --lg-bright-light: 1.054;
+  --lg-bright-dark: 1.094;
+  --lg-bright: var(--lg-bright-light);
+
+  --lg-pill-alpha-light: 0.385;
+  --lg-pill-alpha-dark: 0.312;
+  --lg-modal-alpha-light: 0.628;
+  --lg-modal-alpha-dark: 0.561;
+  --lg-scrim-alpha-light: 0.19;
+  --lg-scrim-alpha-dark: 0.276;
+  --lg-rim-alpha-light: 0.843;
+  --lg-rim-alpha-dark: 0.356;
+
+  /* Light Mode Surfaces */
+  --lg-border-color: rgba(255, 255, 255, var(--lg-rim-alpha-light));
+  --lg-specular: inset 0 1.25px 0 rgba(255, 255, 255, 0.86), inset 0 -1px 0 rgba(15, 23, 42, 0.08);
+  --lg-shadow-pill: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --lg-shadow-modal: 0 28px 68px -14px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --lg-scrim-bg: rgba(15, 23, 42, var(--lg-scrim-alpha-light));
+
+  --lg-bg-pill: rgba(255, 255, 255, var(--lg-pill-alpha-light));
+  --lg-bg-modal: radial-gradient(
+    ellipse 78% 76% at 50% 50%,
+    rgba(250, 252, 255, min(0.96, calc(var(--lg-modal-alpha-light) + 0.14))) 0%,
+    rgba(247, 250, 255, min(0.94, calc(var(--lg-modal-alpha-light) + 0.06))) 68%,
+    rgba(255, 255, 255, max(0.24, calc(var(--lg-modal-alpha-light) - 0.30))) 100%
+  );
+  --lg-backdrop-pill: blur(var(--lg-pill-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  --lg-backdrop-modal: blur(var(--lg-modal-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+}
+
+html.dark,
+[data-theme="dark"] {
+  --lg-bright: var(--lg-bright-dark);
+  --lg-border-color: rgba(255, 255, 255, var(--lg-rim-alpha-dark));
+  --lg-specular: inset 0 1.25px 0 rgba(255, 255, 255, 0.52), inset 0 -1px 0 rgba(255, 255, 255, 0.16), inset 0 0 28px rgba(255, 255, 255, 0.04);
+  --lg-shadow-pill: 0 16px 38px -8px rgba(0, 0, 0, 0.54), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --lg-shadow-modal: 0 34px 76px -14px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --lg-scrim-bg: rgba(6, 10, 20, var(--lg-scrim-alpha-dark));
+
+  --lg-bg-pill: rgba(16, 21, 34, var(--lg-pill-alpha-dark));
+  --lg-bg-modal: radial-gradient(
+    ellipse 78% 76% at 50% 50%,
+    rgba(16, 21, 34, min(0.95, calc(var(--lg-modal-alpha-dark) + 0.14))) 0%,
+    rgba(16, 21, 34, min(0.92, calc(var(--lg-modal-alpha-dark) + 0.06))) 68%,
+    rgba(26, 36, 56, max(0.10, calc(var(--lg-modal-alpha-dark) - 0.30))) 100%
+  );
+}
+
+/* Chromium Dual-Zone Optical Refraction Activation */
+html[data-lg-refract="ready"] {
+  --lg-backdrop-pill: url(#lg-refract-pill) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  --lg-backdrop-modal: url(#lg-refract-window) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+}
+
+/* L0 Content Layer: Strictly Zero Blur */
+.lg-canvas,
+[data-lg-layer="content"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* L1 Floating Glass Pill / Toolbar */
+.lg-pill {
+  border-radius: var(--lg-radius-pill);
+  border: 1px solid var(--lg-border-color);
+  background: var(--lg-bg-pill);
+  box-shadow: var(--lg-shadow-pill), var(--lg-specular);
+  -webkit-backdrop-filter: blur(var(--lg-pill-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  backdrop-filter: var(--lg-backdrop-pill);
+  overflow: hidden;
+}
+
+/* L3 Modal Scrim + Dual-Zone Window */
+.lg-scrim {
+  background: var(--lg-scrim-bg);
+  -webkit-backdrop-filter: blur(var(--lg-scrim-blur));
+  backdrop-filter: blur(var(--lg-scrim-blur));
+}
+
+.lg-modal {
+  border-radius: var(--lg-radius-window);
+  border: 1px solid var(--lg-border-color);
+  background: var(--lg-bg-modal);
+  box-shadow: var(--lg-shadow-modal), var(--lg-specular);
+  -webkit-backdrop-filter: blur(var(--lg-modal-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  backdrop-filter: var(--lg-backdrop-modal);
+  overflow: hidden;
+}
+
+/* Solid Mode & System Reduced-Transparency Accessibility Fallback */
+html[data-lg-mode="solid"] .lg-pill,
+html[data-lg-mode="solid"] .lg-modal,
+html[data-lg-mode="solid"] .lg-scrim {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-pill,
+  .lg-modal,
+  .lg-scrim {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
