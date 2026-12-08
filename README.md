@@ -2,140 +2,157 @@
 
 # liquid-glass-web
 
-**Zero-dependency Apple Liquid Glass (iOS 26 / macOS Tahoe) Dual-Zone SVG Optical Refraction Engine for Web, Electron, and WebView2.**  
-<sub>零依赖苹果液态玻璃（iOS 26 / macOS Tahoe）双区光学折射 SVG 引擎 — 面向 Web、Electron 与 WebView2。</sub>
+**零依赖苹果液态玻璃（Apple Liquid Glass · iOS 26 / macOS Tahoe）双区光学折射 SVG 引擎 — 面向 Web、Electron 与 WebView2 桌面应用。**
 
-[![简体中文](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-ef4444.svg)](./README.zh-CN.md)
 [![CI](https://github.com/AyeSt0/liquid-glass-web/actions/workflows/ci.yml/badge.svg)](https://github.com/AyeSt0/liquid-glass-web/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b.svg)](./LICENSE)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-10b981.svg)](#quick-start)
-[![Chromium Verified](https://img.shields.io/badge/Chromium%20%2F%20Skia-objectBoundingBox%20Verified-38bdf8.svg)](#why-liquid-glass-web)
-[![Adapters](https://img.shields.io/badge/adapters-Vanilla%20%C2%B7%20React%20%C2%B7%20Vue%203-6366f1.svg)](#quick-start)
+[![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0-10b981.svg)](#快速上手)
+[![Chromium Verified](https://img.shields.io/badge/Chromium%20%2F%20Skia-objectBoundingBox%20实机验证-38bdf8.svg)](#为什么需要-liquid-glass-web)
+[![Adapters](https://img.shields.io/badge/框架适配-Vanilla%20%C2%B7%20React%20%C2%B7%20Vue%203-6366f1.svg)](#快速上手)
 
-**English** · **[简体中文文档](./README.zh-CN.md)** · [完整工程规范 (`docs/SPEC.md`)](./docs/SPEC.md) · [Interactive Demo](./demo/index.html)
+<p>
+  <strong>简体中文</strong> &nbsp;|&nbsp;
+  <a href="./README.en.md">English</a> &nbsp;|&nbsp;
+  <a href="./docs/SPEC.md">完整工程规范（SPEC）</a> &nbsp;|&nbsp;
+  <a href="./demo/index.html">本地交互演练场</a>
+</p>
 
 <br />
 
-<img src="./docs/assets/hero-showcase.png" alt="liquid-glass-web Dark Mode Dual-Zone Showcase rendered in headless Chromium" width="100%" />
+<img src="./docs/assets/zh/hero-showcase.png" alt="liquid-glass-web 深色模式双区液态玻璃实机渲染效果" width="100%" />
 
-<sub>Real headless Chromium render (zero Photoshop, zero WebGL): L3 Dual-Zone Modal (outer 5.5% curved glass rim refraction + inner 89% circular bokeh) &amp; L1 Floating Pill over L0 sharp content.</sub>
+<sub>Headless Chromium 实机像素截图（零 PS、零 WebGL）：L3 双区大弹窗（外圈 5.5% 曲面玻璃弯折 + 内核 89% 等比柔和散景）与 L1 悬浮胶囊浮于 L0 锐利内容层之上。</sub>
 
 </div>
 
+<details>
+<summary>🌐 English Quick Overview (click to expand in-place, or switch to full <a href="./README.en.md">English README</a>)</summary>
+
+<br />
+
+**`liquid-glass-web`** is a zero-dependency Apple Liquid Glass (iOS 26 / macOS Tahoe) dual-zone SVG optical refraction engine for Web, Electron, and WebView2:
+
+- **Fixes Chromium's `userSpaceOnUse` large-modal bug** using `filterUnits="objectBoundingBox"` + `primitiveUnits="objectBoundingBox"` + `sRGB` + radial `feComposite` rim mask.
+- **Dual-Zone optics**: Outer 5.5% curved glass meniscus refraction (Snell's law + subtle RGB chromatic dispersion) + inner 89% circular frosted bokeh so center copy remains razor-sharp.
+- **Continuous `0% Clear ↔ 100% Tinted` slider** driving CSS variables and SVG filter scales at 60fps, with automatic 5-way accessibility & Safari/Firefox fallback.
+- **Adapters**: Vanilla JS/TS, React 18+ (`useLiquidGlass`), and Vue 3 (`useLiquidGlass`). See [README.en.md](./README.en.md) for the complete English documentation.
+
+</details>
+
 ---
 
-## Highlights
+## 核心特性
 
-- **True Dual-Zone Optical Refraction (`objectBoundingBox`)** — Separates every large dialog or panel into an **outer 5.5% curved glass meniscus** (real Snell-law displacement + subtle R/G/B chromatic dispersion) and an **inner 89% isotropic frosted bokeh** so center text stays effortless to read with zero ghosting.
-- **Zero WebGL, Zero External Runtime Dependencies** — Pure TypeScript + HTML5 Canvas displacement map generator + inline SVG `<filter>` + CSS custom properties. Starts in `< 3 ms` and runs at 60fps on the browser's GPU compositor.
-- **Continuous `0% Clear ↔ 100% Tinted` Slider** — A single scalar `tint ∈ [0, 100]` smoothly interpolates refraction scale, center blur, saturation, adaptive light/dark radial fill alpha, and specular rim intensity in real time.
-- **L0–L3 Material Hierarchy** — Enforces Apple WWDC25 HIG's golden rule: **Liquid Glass lives strictly on the navigation/floating control layer (L1–L3)** while **L0 primary content** (canvas, video players, timelines, 3D viewports) remains 100% pixel-sharp.
-- **5-Way Graceful Degradation** — Automatically falls back to pure CSS `backdrop-filter: blur(...)` on Safari/Firefox, `solid` mode, `prefers-reduced-transparency: reduce`, `forced-colors: active`, or `prefers-reduced-motion: reduce`.
-- **Framework Agnostic** — First-class ESM exports for **Vanilla JS/TS**, **React 18+ (`useLiquidGlass`)**, and **Vue 3 (`useLiquidGlass`)**.
+- **双区光学折射引擎（`objectBoundingBox`）** — 将任意尺寸的弹窗/面板物理拆分为 **外圈 5.5% 曲面玻璃边缘**（斯涅尔定律真实折射 + 细微 R/G/B 色散）与 **内核 89% 均匀柔和磨砂散景**，既呈现标志性的果味曲面弯折，又确保正文与控件 100% 清晰无重影。
+- **零 WebGL、零第三方运行时依赖** — 纯 TypeScript + HTML5 Canvas 位移贴图生成 + 内联 SVG `<filter>` + CSS 变量。冷启动 `< 3 ms`，由浏览器 GPU 合成线程 60fps 驱动。
+- **`0% Clear ↔ 100% Tinted` 连续无级插值** — 仅通过一个 `tint ∈ [0, 100]` 标量，即可 60fps 同步驱动折射幅度、内核模糊度、饱和度、深浅双色径向背景不透明度与边缘高光强度。
+- **严格遵循 L0–L3 材质层级** — 贯彻 Apple WWDC25 HIG 铁律：**液态玻璃只允许出现在导航、悬浮胶囊与模态弹窗（L1–L3）**，**L0 核心内容层**（视频画布、时间轴、节点编辑区、3D 视口）永久保持零模糊。
+- **5 路自动无障碍降级** — 面对 Safari/Firefox、手动 `solid` 实心模式、`prefers-reduced-transparency: reduce`、`forced-colors: active` 或 `prefers-reduced-motion: reduce` 时，自动优雅回退为纯净毛玻璃或高对比实心表面。
+- **全框架即插即用** — 内置 **Vanilla JS/TS**、**React 18+（`useLiquidGlass`）** 与 **Vue 3（`useLiquidGlass`）** 原生 ESM 适配。
 
 ---
 
-## Why `liquid-glass-web`?
+## 为什么需要 `liquid-glass-web`？
 
-Most Web SVG Liquid Glass demos look great on tiny `40×40` icons or pills, **then catastrophically break on real `800×560` application dialogs in Chromium / Electron / WebView2**.
+市面上大多数 Web SVG 液态玻璃示例只在 `40×40` 小图标或小按钮上表现良好，**一旦放到真实桌面/Web 应用的 `800×560` 大弹窗上，在 Chromium / Electron / WebView2 中立刻彻底翻车**。
 
-The root cause is subtle: by default, SVG `<filter>` primitives use `primitiveUnits="userSpaceOnUse"`. When the hidden host `<svg>` is `width="0" height="0"`, `<feImage width="100%" height="100%">` resolves against `0×0`, stretching edge pixels across the entire modal and smearing RGB chromatic aberration directly through readable UI copy.
+根因非常隐蔽：SVG `<filter>` 默认使用 `primitiveUnits="userSpaceOnUse"`。当隐藏的宿主 `<svg>` 尺寸为 `0×0` 时，`<feImage width="100%" height="100%">` 会按 `0×0` 解析，导致位移贴图在整张弹窗上畸变拉伸，将 RGB 色散重影直接糊在正文中间，同时边缘弯曲折射完全消失。
 
-`liquid-glass-web` fixes this at the optical pipeline level using `filterUnits="objectBoundingBox"` + `primitiveUnits="objectBoundingBox"` + `color-interpolation-filters="sRGB"` + a radial `feComposite` rim mask:
+`liquid-glass-web` 通过 `filterUnits="objectBoundingBox"` + `primitiveUnits="objectBoundingBox"` + `color-interpolation-filters="sRGB"` + 径向 `feComposite` 边缘遮罩从底层根治了这一缺陷：
 
 <div align="center">
-  <img src="./docs/assets/bug-fix-comparison.png" alt="Before vs After: userSpaceOnUse RGB center smear vs objectBoundingBox Dual-Zone refraction" width="100%" />
-  <sub>Left: default <code>userSpaceOnUse</code> smears RGB channels across center copy. Right: <code>liquid-glass-web</code> Dual-Zone confines curved meniscus bending to the outer 5.5% rim while keeping center text silky and crystal-clear.</sub>
+  <img src="./docs/assets/zh/bug-fix-comparison.png" alt="修复前后对比：userSpaceOnUse 中心色散重影 vs objectBoundingBox 双区光学折射" width="100%" />
+  <sub>左图：默认 <code>userSpaceOnUse</code> 在大弹窗中央造成严重 RGB 彩色重影且无边缘折射。右图：<code>liquid-glass-web</code> 双区引擎将曲面折射精准锁定在外圈 5.5% 玻璃唇边，内核 89% 丝滑通透、文字锐利易读。</sub>
 </div>
 
 ---
 
-## Visual Gallery
+## 实机效果一览
 
-### Continuous `0% Clear ↔ 100% Tinted` Optical Interpolation
+### `0% Clear ↔ 100% Tinted` 连续光学插值对比
 
-Drag one slider from crystal-clear refraction (`0%`) through balanced daily-driver glass (`32%` default) to high-contrast frosted glass (`100%`):
+单滑块无缝过渡：从极致通透的 `0% Clear` 晶体折射，到日常办公黄金平衡点 `32% Default`，再到高对比度磨砂 `100% Tinted`：
 
 <div align="center">
-  <img src="./docs/assets/clear-vs-tinted-compare.png" alt="Continuous 0% Clear, 32% Balanced, and 100% Tinted comparison" width="100%" />
+  <img src="./docs/assets/zh/clear-vs-tinted-compare.png" alt="0% Clear、32% 默认平衡、100% Tinted 三档实机对比" width="100%" />
 </div>
 
-### Adaptive Light & Dark Mode
+### 深浅主题自适应（Light / Dark）
 
-Automatic radial center readability fill + dual-tone specular rim highlights keep WCAG contrast high on both bright daylight and deep dark canvases:
+基于中心径向渐变可读性遮罩 + 双色物理镜面高光边（Specular Rim），无论在明亮日间界面还是深色剪辑/专业工作台下，均保持 Apple 原生级质感与 WCAG 可读性：
 
 <div align="center">
-  <img src="./docs/assets/light-mode-showcase.png" alt="liquid-glass-web Light Mode Showcase rendered in headless Chromium" width="100%" />
+  <img src="./docs/assets/zh/light-mode-showcase.png" alt="liquid-glass-web 浅色模式实机渲染效果" width="100%" />
 </div>
 
 ---
 
-## Architecture & Dual-Zone Optical Pipeline
+## 双区光学滤镜架构
 
 ```mermaid
 flowchart LR
-    BG["SourceGraphic<br/>(Live Backdrop)"] --> Z1["Zone A · Inner 89%<br/>feGaussianBlur (Isotropic Bokeh)"]
-    BG --> R["R Channel<br/>scale × 1.17"]
-    BG --> G["G Channel<br/>scale × 1.00"]
-    BG --> B["B Channel<br/>scale × 0.83"]
-    MAP["Canvas Snell Map<br/>feImage (1×1 objectBoundingBox)"] --> R & G & B
-    R & G & B --> CHROMA["Screen Blend<br/>Chromatic Refraction"]
-    MASK["feImage Rim Mask<br/>Outer 5.5% Meniscus"] --> COMP["feComposite (in)"]
+    BG["SourceGraphic<br/>（实时背景画面）"] --> Z1["Zone A · 内核 89%<br/>feGaussianBlur（等比圆形散景）"]
+    BG --> R["R 通道<br/>scale × 1.17"]
+    BG --> G["G 通道<br/>scale × 1.00"]
+    BG --> B["B 通道<br/>scale × 0.83"]
+    MAP["Canvas 斯涅尔位移图<br/>feImage（1×1 归一化）"] --> R & G & B
+    R & G & B --> CHROMA["Screen 滤色合成<br/>三通道色散折射"]
+    MASK["feImage 边缘遮罩<br/>外圈 5.5% 曲面唇边"] --> COMP["feComposite (in)"]
     CHROMA --> COMP
-    Z1 --> MERGE["feMerge<br/>Dual-Zone Liquid Glass"]
+    Z1 --> MERGE["feMerge<br/>双区液态玻璃最终输出"]
     COMP --> MERGE
 ```
 
-### L0–L3 Material Layering (Apple HIG Compliant)
+### L0–L3 材质层级规范（遵循 Apple HIG）
 
-| Layer | Role | Glass Policy | Class / Filter |
+| 层级 | 适用区域 | 材质策略 | 样式类 / 滤镜 |
 | :--- | :--- | :--- | :--- |
-| **L0 Content** | Video viewers, node canvases, 3D viewports, timelines | **Strictly Zero Blur** (`backdrop-filter: none !important`) | `.lg-canvas`, `[data-lg-layer="content"]` |
-| **L1 Navigation** | Floating pills, command bars, floating toolbars | Curved meniscus refraction (`#lg-refract-pill`) | `.lg-pill` |
-| **L2 Overlays** | Inspector cards, popovers, dropdowns | Clean backdrop blur + subtle specular border | CSS tokens (`--lg-pill-blur`) |
-| **L3 Modals** | Settings dialogs, confirmation sheets, drawers | **Dual-Zone Window Filter** (`#lg-refract-window`) + `.lg-scrim` | `.lg-scrim` + `.lg-modal` |
+| **L0 内容层** | 视频预览、节点画布、3D 视口、剪辑时间轴 | **严禁任何模糊**（`backdrop-filter: none !important`） | `.lg-canvas`、`[data-lg-layer="content"]` |
+| **L1 悬浮导航层** | 顶部/底部胶囊、快捷搜索栏、悬浮工具条 | 曲面边缘折射（`#lg-refract-pill`） | `.lg-pill` |
+| **L2 轻浮层** | 属性面板卡片、气泡菜单、下拉列表 | 纯净毛玻璃 + 细腻镜面边框 | CSS 变量（`--lg-pill-blur`） |
+| **L3 模态弹窗层** | 设置中心、确认对话框、大尺寸抽屉 | **双区大窗滤镜**（`#lg-refract-window`）+ `.lg-scrim` | `.lg-scrim` + `.lg-modal` |
 
 ---
 
-## Quick Start
+## 快速上手
 
-### 1. Import Styles & Mount (Vanilla JS / TS)
+### 1. 原生 JS / TypeScript（3 行接入）
 
 ```ts
 import "@ayest0/liquid-glass-web/styles.css";
 import { mountLiquidGlass } from "@ayest0/liquid-glass-web";
 
-// Mount SVG optical filters + apply CSS tokens to <html> (default tint = 32)
+// 挂载内联 SVG 光学滤镜并向 <html> 写入 CSS 变量（默认推荐 tint = 32）
 const glass = mountLiquidGlass({ tint: 32 });
 
-// Drive continuously at 60fps from a transparency slider (0 = Clear, 100 = Tinted)
+// 绑定 0–100 透明度滑块，60fps 无级调节
 slider.addEventListener("input", (e) => {
   glass.setTint(Number((e.target as HTMLInputElement).value));
 });
 
-// Toggle Solid / Reduced Transparency mode at any time
+// 随时切换无障碍实心模式
 glass.setSolid(true);
 
-// Clean up when unmounting
+// 卸载清理
 // glass.destroy();
 ```
 
-Apply the material classes to your markup:
+在 HTML 中应用材质类：
 
 ```html
-<!-- L0 Content: permanently protected from blur -->
+<!-- L0 内容层：永久零模糊保护 -->
 <main class="lg-canvas">...</main>
 
-<!-- L1 Floating Pill -->
-<div class="lg-pill">Search commands… ⌘K</div>
+<!-- L1 悬浮液态玻璃胶囊 -->
+<div class="lg-pill">搜索命令、材质参数… ⌘K</div>
 
-<!-- L3 Dual-Zone Modal -->
+<!-- L3 双区液态玻璃弹窗 -->
 <div class="lg-scrim">
   <section class="lg-modal">...</section>
 </div>
 ```
 
-### 2. React 18+ Adapter
+### 2. React 18+ 适配器
 
 ```tsx
 import "@ayest0/liquid-glass-web/styles.css";
@@ -147,7 +164,7 @@ export function AppearancePanel() {
   return (
     <div className="lg-modal p-6">
       <label>
-        Clear ↔ Tinted ({tint}%)
+        通透 ↔ 磨砂（{tint}%）
         <input
           type="range"
           min={0}
@@ -157,14 +174,14 @@ export function AppearancePanel() {
         />
       </label>
       <button type="button" onClick={() => setSolid(!solid)}>
-        {solid ? "Disable Solid Fallback" : "Enable Solid Fallback"}
+        {solid ? "关闭实心模式" : "开启实心模式"}
       </button>
     </div>
   );
 }
 ```
 
-### 3. Vue 3 Adapter
+### 3. Vue 3 组合式 API 适配器
 
 ```vue
 <script setup lang="ts">
@@ -187,74 +204,74 @@ const { tint, setTint } = useLiquidGlass({ initialTint: 32 });
 </template>
 ```
 
-### 4. Run Tests & Interactive Playground Locally
+### 4. 本地运行单测与交互演练场
 
 ```bash
-# Run unit tests (Node 22+ native TypeScript test runner, zero deps)
+# 运行全部单元测试（Node 22+ 原生 TypeScript Runner，零外部依赖）
 npm test
 
-# Open the interactive playground in any Chromium browser
-# Supports ?theme=dark|light, ?tint=0..100, and ?view=hero|compare|bugfix
+# 直接在 Chrome / Edge 中打开交互演示页
+# 支持 URL 参数：?lang=zh|en、?theme=dark|light、?tint=0..100、?view=hero|compare|bugfix
 start demo/index.html
 
-# Re-render all 4 README verification screenshots via headless Edge/Chrome
+# 使用本机 Edge/Chrome Headless 一键重新渲染全部 8 张中英实机截图
 npm run demo:screenshots
 ```
 
 ---
 
-## Continuous Optical Interpolation (`t = tint / 100`)
+## 连续光学插值公式表（`t = tint / 100`）
 
-All optical tokens are deterministic pure functions of `t ∈ [0, 1]` computed by `computeLiquidGlassTokens(tint, solid)`:
+全部视觉变量均由纯函数 `computeLiquidGlassTokens(tint, solid)` 确定性计算：
 
-| Token | CSS Variable | `0%` Clear | `32%` Default | `100%` Tinted | Formula |
+| 参数 | CSS 变量 | `0%` Clear | `32%` 默认 | `100%` Tinted | 计算公式 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| Pill Blur | `--lg-pill-blur` | `4.4px` | `6.48px` | `10.9px` | `4.4 + 6.5t` |
-| Modal Center Blur | `--lg-modal-blur` | `18.0px` | `22.48px` | `32.0px` | `18 + 14t` |
-| Scrim Blur | `--lg-scrim-blur` | `3.0px` | `4.6px` | `8.0px` | `3 + 5t` |
-| Backdrop Saturation | `--lg-sat` | `226%` | `208%` | `170%` | `226 - 56t` |
-| Modal Alpha (Dark) | `--lg-modal-alpha-dark` | `0.42` | `0.561` | `0.86` | `0.42 + 0.44t` |
-| Modal Alpha (Light) | `--lg-modal-alpha-light` | `0.48` | `0.628` | `0.94` | `0.48 + 0.46t` |
-| Rim Highlight (Dark) | `--lg-rim-alpha-dark` | `0.42` | `0.356` | `0.22` | `0.42 - 0.20t` |
-| Pill Refraction Scale | SVG `scale` | `0.0680` | `0.0566` | `0.0324` | `(px / 44) × 0.068` |
-| Window Refraction Scale | SVG `scale` | `0.0480` | `0.0378` | `0.0166` | `(px / 52) × 0.048` |
+| 胶囊模糊度 | `--lg-pill-blur` | `4.4px` | `6.48px` | `10.9px` | `4.4 + 6.5t` |
+| 弹窗内核模糊 | `--lg-modal-blur` | `18.0px` | `22.48px` | `32.0px` | `18 + 14t` |
+| 遮罩背景模糊 | `--lg-scrim-blur` | `3.0px` | `4.6px` | `8.0px` | `3 + 5t` |
+| 背景饱和度 | `--lg-sat` | `226%` | `208%` | `170%` | `226 - 56t` |
+| 弹窗填充不透明度（深色） | `--lg-modal-alpha-dark` | `0.42` | `0.561` | `0.86` | `0.42 + 0.44t` |
+| 弹窗填充不透明度（浅色） | `--lg-modal-alpha-light` | `0.48` | `0.628` | `0.94` | `0.48 + 0.46t` |
+| 边缘高光（深色） | `--lg-rim-alpha-dark` | `0.42` | `0.356` | `0.22` | `0.42 - 0.20t` |
+| 胶囊折射比例 | SVG `scale` | `0.0680` | `0.0566` | `0.0324` | `(px / 44) × 0.068` |
+| 弹窗折射比例 | SVG `scale` | `0.0480` | `0.0378` | `0.0166` | `(px / 52) × 0.048` |
 
 ---
 
-## 7 Golden Engineering Rules (Chromium / Skia & Bundler Pitfalls)
+## 7 条血泪工程铁律（Chromium / Skia & 打包避坑指南）
 
-1. **Always set `primitiveUnits="objectBoundingBox"` + `filterUnits="objectBoundingBox"`** on every SVG `<filter>`, and `x="0" y="0" width="1" height="1" preserveAspectRatio="none"` on every `<feImage>`.
-2. **Always set `color-interpolation-filters="sRGB"`** so the neutral displacement channel `128 / 255` stays strictly zero-offset instead of shifting in linearRGB.
-3. **Never place CSS `blur(...)` before `url(#lg-refract-window)`** in `backdrop-filter` — Chromium/Skia blurs the backdrop *before* displacement, destroying the sharp curved glass lip. Keep center bokeh inside the SVG filter's Zone A.
-4. **Always write `-webkit-backdrop-filter` strictly BEFORE `backdrop-filter`** — Safari requires the prefixed rule as its clean fallback (since Safari does not support `url(#svg)` in `backdrop-filter`), and LightningCSS/Vite strips duplicate prefixed declarations if placed in reverse order.
-5. **Compensate aspect ratio for circular bokeh** — In `objectBoundingBox` units, a 16:10 modal has wider X than Y; use `stdDeviation="(blur × 0.00083) (blur × 0.00133)"` so bokeh circles stay round instead of horizontally stretched.
-6. **Never blur L0 primary content** — Canvas editors, video timelines, and 3D viewports must retain `.lg-canvas` (`backdrop-filter: none !important`).
-7. **Always respect system accessibility** — Disable refraction automatically on `prefers-reduced-transparency: reduce`, `forced-colors: active`, `prefers-reduced-motion: reduce`, or explicit `solid` mode.
+1. **必须显式声明 `filterUnits="objectBoundingBox"` 与 `primitiveUnits="objectBoundingBox"`**，且所有 `<feImage>` 必须设置 `x="0" y="0" width="1" height="1" preserveAspectRatio="none"`。
+2. **必须声明 `color-interpolation-filters="sRGB"`** — 否则位移贴图的中性零位移通道 `128/255` 在默认 `linearRGB` 下会产生偏移，导致整张背景画面漂移。
+3. **严禁在 `backdrop-filter: url(#lg-refract-window)` 前叠加 CSS `blur(...)`** — Chromium/Skia 会先模糊再折射，把锐利的曲面边缘完全糊掉。内核散景必须由 SVG 内部的 Zone A 完成。
+4. **`-webkit-backdrop-filter` 必须严格写在 `backdrop-filter` 之前** — Safari 不支持 `backdrop-filter: url(#svg)`，靠前置 `-webkit-backdrop-filter: blur(...)` 平滑降级；若顺序颠倒还会被 LightningCSS/Vite 优化器误删。
+5. **宽屏弹窗必须补偿散景宽高比** — 在 `objectBoundingBox` 下，`16:10` 弹窗横向跨度大于纵向，采用 `stdDeviation="(blur × 0.00083) (blur × 0.00133)"` 才能维持等比圆形散景。
+6. **严禁污染 L0 核心内容区** — 视频播放、画布、时间轴、3D 渲染窗口必须保持 `.lg-canvas` 零模糊保护。
+7. **无障碍退化必须零配置生效** — 系统开启“降低透明度 / 高对比度 / 减弱动态效果”或用户切至 `solid` 模式时，自动退化为高对比实心面。
 
 ---
 
-## Browser & Runtime Compatibility
+## 浏览器与桌面端兼容性矩阵
 
-| Engine / Runtime | Rendering Mode | Notes |
+| 引擎 / 运行时 | 渲染模式 | 说明 |
 | :--- | :--- | :--- |
-| **Chrome / Edge ≥ 118** | Full Dual-Zone SVG Optical Refraction | `data-lg-refract="ready"` auto-enabled |
-| **Electron (Chromium)** | Full Dual-Zone SVG Optical Refraction | Verified on Windows & macOS desktop apps |
-| **Tauri / WebView2 (Windows)** | Full Dual-Zone SVG Optical Refraction | Hardware-composited SVG `backdrop-filter` |
-| **Safari / WebKit** | Graceful Frosted Glass Fallback | Pure `-webkit-backdrop-filter: blur() saturate()` |
-| **Firefox** | Graceful Frosted Glass Fallback | Pure `backdrop-filter: blur() saturate()` |
-| **Reduced Transparency / Solid** | High-Contrast Opaque Surface | Zero blur, maximum legibility |
+| **Chrome / Edge ≥ 118** | 完整双区 SVG 光学折射 | 自动激活 `data-lg-refract="ready"` |
+| **Electron（Chromium）** | 完整双区 SVG 光学折射 | Windows / macOS 桌面端生产验证 |
+| **Tauri / WebView2（Windows）** | 完整双区 SVG 光学折射 | GPU 硬件合成 `backdrop-filter` |
+| **Safari / WebKit** | 优雅毛玻璃降级 | 自动回退纯净 `-webkit-backdrop-filter` |
+| **Firefox** | 优雅毛玻璃降级 | 自动回退纯净 `backdrop-filter` |
+| **降低透明度 / 实心模式** | 高对比实心表面 | 零模糊，极致可读性 |
 
 ---
 
-## References & Credits
+## 参考规范与致谢
 
-- **Apple Human Interface Guidelines — Materials / Liquid Glass** (iOS 26 / iPadOS 26 / macOS Tahoe 26)
-- **WWDC25 Session 219** — *Meet Liquid Glass* (L0–L3 separation, Clear vs Tinted adaptability, specular rim lighting)
-- **WWDC25 Session 323** — *Build a SwiftUI app with the new design* (concentric corner radii, floating navigation chrome)
-- **Community Optical Pioneers** — Inspired by Snell-law SVG displacement map research from [kube.io — Liquid Glass in the Browser](https://kube.io/blog/liquid-glass-css-svg/), `archisvaze/liquid-glass`, `rdev/liquid-glass-react`, and `dash-liquid-glass`, extended here to solve Chromium's large-modal `objectBoundingBox` Dual-Zone compositing bug.
+- **Apple Human Interface Guidelines — Materials / Liquid Glass**（iOS 26 / iPadOS 26 / macOS Tahoe 26）
+- **WWDC25 Session 219** — *Meet Liquid Glass*（L0–L3 分层、Clear/Tinted 自适应、高光边缘）
+- **WWDC25 Session 323** — *Build a SwiftUI app with the new design*（同心圆角阶梯、悬浮导航 chrome）
+- **开源社区光学研究致谢** — 斯涅尔定律 SVG 位移贴图思路参考自 [kube.io — Liquid Glass in the Browser](https://kube.io/blog/liquid-glass-css-svg/)、`archisvaze/liquid-glass`、`rdev/liquid-glass-react` 与 `dash-liquid-glass`，并在此基础上攻克了 Chromium 大弹窗 `objectBoundingBox` 双区合成难题。
 
 ---
 
-## License
+## 开源协议
 
 [MIT](./LICENSE) © 2026 AyeSt0
